@@ -9,7 +9,7 @@ async function inspect(rel = '') {
     assert(!entry.isSymbolicLink(), 'Unexpected symlink ' + path);
     if (entry.isDirectory()) await inspect(path + '/');
     else {
-      assert(pages.includes(path) || /^(?:_astro\/[\w.-]+\.(?:css|js|woff2)|art\/(?:ascent|orbits|nocturne)(?:-mobile)?\.webp|compass\.svg)$/.test(path),
+      assert(pages.includes(path) || /^(?:_astro\/[\w.-]+\.(?:css|js|woff2)|compass\.svg)$/.test(path),
         'Unexpected public file: ' + path);
       files.add(path);
     }
@@ -18,6 +18,7 @@ async function inspect(rel = '') {
 await inspect();
 for (const file of pages) {
   const html = await readFile('dist/' + file, 'utf8');
+  assert(!/<(?:img|picture)\b|\/art\//.test(html), 'Unexpected imagery in ' + file);
   assert.equal(html.match(/<h1\b/g)?.length, 1, file);
   for (const [,url] of html.matchAll(/(?:src|href)="(\/[^"]*)"/g)) {
     const path = url.slice(1).split('#')[0];

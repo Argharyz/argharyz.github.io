@@ -1,58 +1,41 @@
 ---
-import { plates } from '../data/archive';
+import { names } from '../sky/figures';
 import Icon from './Icon.astro';
 import '../styles/gallery.css';
 ---
-<section class="hero" aria-label="Archive entrance">
-  <div class="art" aria-hidden="true">
-    {plates.map((plate,i) => <picture class:list={[{current: !i}]} data-name={plate.name} data-id={plate.id}>
-      <source media="(max-width: 700px)" srcset={!i ? '/art/ascent-mobile.webp' : undefined}/>
-      <img src={!i ? '/art/ascent.webp' : undefined} alt="" fetchpriority={!i ? 'high' : 'auto'} />
-    </picture>)}
-  </div>
-  <div class="intro">
-    <h1>Argharyz<em>Academic Archive</em></h1>
-    <div class="ornament" aria-hidden="true"><i></i><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor"><path d="M13 0Q14 12 25 13Q14 14 13 26Q12 14 1 13Q12 12 13 0Z"/><path d="M6 6 20 20M6 20 20 6" stroke="currentColor" stroke-width=".9"/></svg><i></i></div>
-    <p>A personal collection of courses, readings, and reflections.</p>
-    <a class="enter" href="#overview">Explore Archive <Icon name="arrow"/></a>
-  </div>
+<section class="hero" aria-label="Interactive star atlas">
+  <canvas class="sky" aria-hidden="true"></canvas>
+  <canvas class="swarm" aria-hidden="true"></canvas>
+  <h1>Argharyz <em>Academic Archive</em></h1>
+  <a class="enter" href="#overview">Explore Archive <Icon name="arrow"/></a>
   <div class="gallery-tools">
-    <p class="caption" aria-live="polite"><span>Fig. <b>01</b></span><i></i><em>{plates[0].name}</em></p>
-    <div class="controls" role="group" aria-label="Background artwork">
-      <button aria-label="Previous artwork"><Icon name="arrow" /></button>
-      <div class="steps">{plates.map((p,i) => <button aria-label={p.name} aria-pressed={!i}><span></span></button>)}</div>
-      <button aria-label="Next artwork"><Icon name="arrow" /></button>
+    <div class="caption" aria-live="polite">
+      <span><b>01</b><i></i>03</span>
+      <em>{names[0]}</em>
+    </div>
+    <div class="controls">
+      <button aria-label="Previous formation"><Icon name="arrow"/></button>
+      <button class="pause" aria-label="Pause animation" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path class="bars" d="M5 2v12m6-12v12" stroke="currentColor" stroke-width="1.5"/><path class="play" d="M4 2v12l10-6Z" fill="currentColor"/></svg>
+      </button>
+      <button aria-label="Next formation"><Icon name="arrow"/></button>
     </div>
   </div>
 </section>
 <script>
-  const art = document.querySelector<HTMLElement>('.art')!;
-  const pictures = [...art.querySelectorAll('picture')];
-  const dots = [...document.querySelectorAll<HTMLButtonElement>('.steps button')];
-  const caption = document.querySelector<HTMLElement>('.caption')!;
-  let desired = 0;
-  async function show(n: number) {
-    const i = desired = (n + pictures.length) % pictures.length;
-    const frame = pictures[i];
-    const image = frame.querySelector('img')!;
-    if (!image.hasAttribute('src')) {
-      const path = '/art/' + frame.dataset.id;
-      frame.querySelector('source')!.srcset = path + '-mobile.webp';
-      image.src = path + '.webp';
-    }
-    try { await image.decode() } catch { return }
-    if (i !== desired) return;
-    pictures.forEach((p,k) => p.classList.toggle('current',k === i));
-    dots.forEach((d,k) => d.setAttribute('aria-pressed', String(k === i)));
-    caption.querySelector('b')!.textContent = String(i+1).padStart(2,'0');
-    caption.querySelector('em')!.textContent = frame.dataset.name!;
+  import { mountSky } from '../sky/atlas';
+  import { names } from '../sky/figures';
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const render = mountSky(hero);
+  const caption = hero.querySelector<HTMLElement>('.caption')!;
+  let current = 0;
+  function change(step:number) {
+    current=(current+step+names.length)%names.length;
+    render(current);
+    caption.querySelector('b')!.textContent = String(current+1).padStart(2,'0');
+    caption.querySelector('em')!.textContent = names[current];
   }
-  const [prev,next] = document.querySelectorAll<HTMLButtonElement>('.controls > button');
-  prev.onclick = () => show(desired-1);
-  next.onclick = () => show(desired+1);
-  dots.forEach((d,i) => d.onclick = () => show(i));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  window.addEventListener('scroll', () => {
-    if (scrollY < art.offsetHeight) art.style.transform = reduced.matches ? '' : 'translateY('+scrollY*0.14+'px)';
-  }, {passive:true});
+  const [prev,,next] = hero.querySelectorAll<HTMLButtonElement>('.controls button');
+  prev.onclick = () => change(-1);
+  next.onclick = () => change(1);
 </script>

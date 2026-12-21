@@ -3,7 +3,17 @@ import { navigation, index } from '../data/archive';
 import Icon from './Icon.astro';
 ---
 <header>
-  <a class="brand" href="/"><img src="/compass.svg" width="46" height="46" alt="" />Argharyz</a>
+  <a class="brand" href="/">
+    <svg aria-hidden="true" viewBox="0 0 60 60" fill="none" stroke="var(--gold)">
+      <circle cx="30" cy="30" r="21" stroke-width="1.4"/>
+      <circle cx="30" cy="30" r="24" stroke-dasharray="1 4.0265"/>
+      <path d="M12 12 30 24 48 12 36 30 48 48 30 36 12 48 24 30Z"/>
+      <path d="M30 1 35 25 59 30 35 35 30 59 25 35 1 30 25 25Z" fill="var(--ink)" stroke-linejoin="round"/>
+      <path d="M30 1V30L25 25ZM59 30H30L35 25ZM30 59V30L35 35ZM1 30H30L25 35Z" fill="var(--gold)"/>
+      <circle cx="30" cy="30" r="3.5" fill="var(--ink)"/>
+    </svg>
+    Argharyz
+  </a>
   <nav id="navigation" aria-label="Main">
     {navigation.map(page => <a href={page.href} aria-current={Astro.url.pathname === page.href ? 'page' : undefined}>{page.name}</a>)}
   </nav>
@@ -51,7 +61,7 @@ import Icon from './Icon.astro';
     const root = document.documentElement;
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
     updateTheme();
-    try {localStorage.setItem('archive-theme', root.dataset.theme)} catch {}
+    try {localStorage.setItem('atlas-theme', root.dataset.theme)} catch {}
   };
   function filter() {
     for (const link of links) link.hidden = !link.textContent.toLowerCase().includes(field.value.trim().toLowerCase());

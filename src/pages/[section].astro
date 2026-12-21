@@ -1,5 +1,6 @@
 ---
 import Archive from '../layouts/Archive.astro';
+import Diagram from '../components/Diagram.astro';
 import Icon from '../components/Icon.astro';
 import { collections, navigation } from '../data/archive';
 
@@ -11,12 +12,13 @@ export function getStaticPaths() {
 const {collection, name} = Astro.props;
 ---
 <Archive title={name} description={collection.intro}>
-  <div class="banner" style={'--plate: url(/art/'+collection.plate+'.webp)'}>
-    <div class="wrap">
+  <div class="wrap banner">
+    <div>
       <small>Academic Archive</small>
       <h1>{name}</h1>
       <p>{collection.intro}</p>
     </div>
+    <Diagram variant={collection.slug} />
   </div>
   <div class="wrap reading">
     <small>{collection.title} &nbsp; / &nbsp; Sample collection</small>

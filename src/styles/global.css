@@ -31,11 +31,12 @@
   color-scheme: dark;
 }
 :root[data-theme=light] {
-  --base: #f7f2e7;
-  --ink: #142740;
+  --base: #fdfbf6;
+  --gold: #b5893e;
+  --ink: #102d54;
   --muted: #485466;
-  --accent: #80581f;
-  --line: #7b633d55;
+  --accent: #91671f;
+  --line: #9776425e;
   color-scheme: light;
 }
 body { background: var(--base); color: var(--ink); font: 500 1rem/1.7 Manrope, sans-serif; margin: 0 }
@@ -53,10 +54,8 @@ button { font: inherit; cursor: pointer; background: none; padding: 0; border: 0
 .overview { padding-top: 8vw }
 .wrap p { color: var(--muted); max-width: 66ch; line-height: 1.9 }
 .wrap small { display: block; margin-bottom: 1rem }
-.row:nth-child(odd) .plate { order: 2 }
-.plate { overflow: hidden; display: block }
-.plate img { display: block; width: 100%; aspect-ratio: 1.55; object-fit: cover; object-position: right; transition: transform .9s }
-.plate:hover img { transform: scale(1.04) }
+.diagram { display:block; width:min(100%,390px); margin:auto; color:var(--ink) }
+.row:nth-child(odd) .diagram, .banner .diagram { order:2 }
 .row h2 { margin-bottom: 1.3rem }
 .entry, .results a, footer, .more { display: flex; align-items: center; justify-content: space-between; gap: 1rem }
 .entry, .results a { border-bottom: 1px solid var(--line); padding: .85rem 0 }
@@ -68,14 +67,9 @@ button { font: inherit; cursor: pointer; background: none; padding: 0; border: 0
 footer { padding: 2.5rem 0; font: 1.35rem var(--serif) }
 footer .more { margin: 0 }
 footer .more svg, footer .more:hover svg { transform: rotate(-90deg) }
-.banner {
-  display: flex; align-items: end; padding: 10rem 0 5rem; min-height: 52svh;
-  background: linear-gradient(90deg,#061329d9,transparent),linear-gradient(#07142475,transparent,#06142777),var(--plate) center 55% / cover;
-  color: var(--ivory);
-}
+.banner { display:grid; align-items:center; grid-template-columns: 1.2fr 1fr; padding:clamp(9rem,18vh,14rem) 0 4rem; border-bottom:1px solid var(--line) }
 .banner h1 { font-size: clamp(4.5rem,8vw,9rem) }
-.banner small { color: var(--gold) }
-.banner p { color: var(--ivory); margin-top: 1rem; max-width: 38ch }
+.banner p { margin-top:1rem; max-width:38ch }
 .reading { padding-block: 4rem; border-bottom: 1px solid var(--line) }
 .reading > small { margin-bottom: 2rem }
 article { grid-template-columns: 1fr 3fr; align-items: start; padding: 3.5rem 0; border-block: 1px solid var(--line); margin-top: -1px }
@@ -88,8 +82,9 @@ article p { margin-top: 1.5rem }
   .wrap { width: calc(100% - 2 * var(--edge)) }
   .overview,.row,article { grid-template-columns: 1fr; gap: 1.55rem }
   .overview { padding-top: 4.5rem }
-  .row:nth-child(odd) .plate { order: initial }
-  .banner { min-height: 55svh; background-position: 68% center; padding-bottom: 3rem }
+  .row:nth-child(odd) .diagram { order:initial }
+  .diagram { width: min(75%,265px) }
+  .banner { grid-template-columns:1fr; padding:8rem 0 2rem; gap:2rem }
   .banner p { font-size: .92rem }
   .reading { padding-block: 2.5rem }
   article { gap: .25rem; padding: 2rem 0 }

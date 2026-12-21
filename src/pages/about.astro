@@ -1,10 +1,12 @@
 ---
 import Archive from '../layouts/Archive.astro';
+import Diagram from '../components/Diagram.astro';
 import Icon from '../components/Icon.astro';
 ---
 <Archive title="About">
-  <div class="banner" style="--plate: url(/art/ascent.webp)">
-    <div class="wrap"><small>Argharyz</small><h1>About</h1><p>A personal academic archive.</p></div>
+  <div class="wrap banner">
+    <Diagram variant="about" />
+    <div><small>Argharyz</small><h1>About</h1><p>A personal academic archive.</p></div>
   </div>
   <div class="wrap reading">
     <article><small>The collection</small><div>
@@ -13,8 +15,8 @@ import Icon from '../components/Icon.astro';
       <p>The public entries are original examples. Personal course files and private study notes stay outside this collection.</p>
     </div></article>
     <article><small>The artwork</small><div>
-      <h2>Three views of the sky</h2>
-      <p>The Celestial Stair, The Armillary Sphere and The Reading Room are AI-generated illustrations created for this archive. Use the arrows on the home page to move between them.</p>
+      <h2>A sky made of points</h2>
+      <p>The whale, swan and butterfly on the home page are imaginary constellations drawn with code. Move the pointer through a figure to part the stars, or tap to send a ripple across the sky. The arrows gather the same points into another shape.</p>
     </div></article>
     <a class="more" href="/#overview">Academic Overview <Icon name="arrow"/></a>
   </div>

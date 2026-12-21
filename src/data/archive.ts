@@ -6,16 +6,10 @@ export const navigation = [
   { name: 'About', href: '/about/' },
 ];
 
-export const plates = [
-  { id: 'ascent', name: 'The Celestial Stair' },
-  { id: 'orbits', name: 'The Armillary Sphere' },
-  { id: 'nocturne', name: 'The Reading Room' },
-];
-
 // Only original, public sample texts belong here. Never read a personal notes directory.
 export const collections = [
   {
-    slug: 'courses', title: 'Courses', plate: 'orbits',
+    slug: 'courses', title: 'Courses',
     intro: 'Open study paths, arranged by subject. Each begins with a question.',
     entries: [
       { id: 'geometry', tag: 'Mathematics', title: 'The geometry of the sky',
@@ -25,7 +19,7 @@ export const collections = [
     ],
   },
   {
-    slug: 'library', title: 'Recent Discoveries', plate: 'nocturne',
+    slug: 'library', title: 'Recent Discoveries',
     intro: 'A reading shelf of ideas, instruments and observations.',
     entries: [
       { id: 'sphere', tag: 'Astronomy', title: 'Reading an armillary sphere',
@@ -35,7 +29,7 @@ export const collections = [
     ],
   },
   {
-    slug: 'journal', title: 'Academic Journal', plate: 'ascent',
+    slug: 'journal', title: 'Academic Journal',
     intro: 'Short essays on reading, observation and the practice of study.',
     entries: [
       { id: 'questions', tag: 'Essay 01', title: 'A question in the margin',

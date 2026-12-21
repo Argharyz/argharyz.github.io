@@ -8,7 +8,7 @@ const errors = [];
 await mkdir('.local', {recursive:true});
 try {
   for (const [width,height] of [[1440,900],[390,844],[320,568],[768,1024],[1366,768],[844,390],[375,667],[430,932]]) {
-    const page = await browser.newPage({baseURL, viewport:{width,height},reducedMotion:'reduce'});
+    const page = await browser.newPage({baseURL, viewport:{width,height},hasTouch:width<700,reducedMotion:'reduce'});
     page.setDefaultTimeout(10000);
     if (!process.env.ARCHIVE_URL) {
       await page.route(baseURL+'/**', route => {
@@ -25,28 +25,53 @@ try {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url+' overflows at '+width);
     };
     await visit('/');
-    await page.locator('.current img').evaluate(img=>img.decode());
-    const shoot = suffix => page.screenshot({path:'.local/'+width+suffix+'.jpg',quality:88});
+    await page.waitForFunction(()=>document.querySelector('canvas.swarm')?.width >= innerWidth);
+    const shoot = suffix => page.screenshot({path:'.local/atlas-'+width+suffix+'.jpg',quality:92});
     await shoot('');
-    assert.equal(await page.locator('.art img[src]').count(),1);
+    assert.equal(await page.locator('img,picture').count(),0);
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     if (width===1440 || width===390) {
       for (const id of ['02','03','01']) {
-        await page.getByLabel('Next artwork').click();
+        await page.getByLabel('Next formation').click();
         await page.locator('.caption b',{hasText:id}).waitFor();
-        if(id==='02') await shoot('-orbits');
+        if(id!=='01') await shoot('-'+id);
       }
-      await page.getByLabel('Previous artwork').click();
+      await page.getByLabel('Previous formation').click();
       await page.locator('.caption b',{hasText:'03'}).waitFor();
+      await page.getByLabel('Next formation').click();
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.getByLabel('Pause animation').waitFor();
+      const surface = () => page.locator('.swarm').evaluate(c=>new Promise(resolve=>requestAnimationFrame(()=>{
+        const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        let sum=0;
+        for(let i=3;i<pixels.length;i+=4) sum+=pixels[i];
+        resolve(sum);
+      })));
+      const before=await surface();
+      if(width===390) await page.touchscreen.tap(215,328);
+      else await page.mouse.move(775,365);
+      await page.waitForTimeout(200);
+      assert(before>0);
+      assert.notEqual(await surface(),before,'star field should react');
+      await shoot('-interaction');
+      await page.getByLabel('Pause animation').click();
+      await page.getByLabel('Play animation').waitFor();
+      const paused=await surface();
+      await page.waitForTimeout(125);
+      assert.equal(paused,await surface(),'paused animation should remain still');
+      await page.getByLabel('Play animation').click();
+      await page.emulateMedia({reducedMotion:'reduce'});
       await page.locator('.enter').click();
       await page.waitForURL('**/#overview');
       await shoot('-overview');
       await page.locator('#theme').click();
-      await shoot('-light');
+      await shoot('-dark');
       await page.locator('#find').click();
       await page.locator('input').fill('armillary');
       await page.locator('input').press('Enter');
       await page.waitForURL('**/library/#sphere');
-      assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+      assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+      await page.locator('#theme').click();
       if (width===390) {
         await page.locator('#toggle').click();
         await page.locator('nav a[href="/courses/"]').click();

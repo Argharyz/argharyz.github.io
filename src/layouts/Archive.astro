@@ -7,7 +7,7 @@ interface Props { title?: string; description?: string }
 const {title, description = 'A personal academic archive of courses, readings and reflections by Argharyz.'} = Astro.props;
 ---
 <!doctype html>
-<html lang="en" id="top">
+<html lang="en" id="top" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -16,7 +16,7 @@ const {title, description = 'A personal academic archive of courses, readings an
     <link rel="icon" href="/compass.svg" />
     <title>{title && title + ' · '}Argharyz Academic Archive</title>
     <script is:inline>
-      try { document.documentElement.dataset.theme = localStorage.getItem('archive-theme') || 'dark'; } catch {}
+      try { if (localStorage.getItem('atlas-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
     </script>
   </head>
   <body>

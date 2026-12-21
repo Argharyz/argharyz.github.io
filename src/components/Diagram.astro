@@ -1,0 +1,36 @@
+---
+interface Props { variant:string }
+const {variant}=Astro.props;
+const angles=Array.from({length:60},(_,i)=>i*6);
+---
+<svg class="diagram" viewBox="0 0 390 260" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+  <g transform="translate(195 130)">
+    <circle r="102" stroke="var(--gold)" opacity=".65" stroke-dasharray="1 5"/>
+    <path d="M-168 0H168 M0-124V124" stroke="var(--gold)" opacity=".5" stroke-dasharray="3 5"/>
+    {variant==='courses' ? <g transform="rotate(-24)">
+      <circle r="84"/>
+      <ellipse rx="84" ry="29"/>
+      <ellipse rx="42" ry="84"/>
+      <ellipse rx="114" ry="24" transform="rotate(47)" stroke="var(--gold)" stroke-width="1.7"/>
+      <path d="M0 -92V92"/>
+      <circle cx="78" cy="77" r="6" fill="var(--gold)" stroke="none"/>
+    </g> : variant==='library' ? <g>
+      <circle r="74"/>
+      {[0,60,120].map(a=><ellipse rx="42" ry="74" transform={'rotate('+a+')'}/>)}
+      <path d="M0 -74 64 37H-64Z M0 74 64-37H-64Z" stroke="var(--gold)" stroke-width="1.65"/>
+      <circle r="7" fill="var(--gold)" stroke="none"/>
+    </g> : variant==='journal' ? <g transform="rotate(-24)">
+      {[36,62,90].map(r=><circle r={r}/>)}
+      <ellipse rx="151" ry="37" stroke="var(--gold)" stroke-width="1.6"/>
+      <circle r="15" fill="var(--gold)" stroke="none"/>
+      <circle cx="52" cy="-34" r="8" fill="currentColor"/>
+      <circle cx="-85" cy="-30" r="5" stroke="var(--gold)" fill="var(--base)"/>
+    </g> : <g>
+      <circle r="80"/>
+      {angles.map(a=><path transform={'rotate('+a+')'} d={'M0 -80V'+(a%30 ? '-84':'-91')}/>)}
+      {[0,45,90,135].map(a=><ellipse rx="18" ry="80" transform={'rotate('+a+')'}/>)}
+      <path d="M0-72 10-10 72 0 10 10 0 72 -10 10 -72 0 -10 -10Z" fill="var(--gold)" stroke="none"/>
+    </g>}
+    {['-139 -50','136 48','94 -83','-96 83'].map((offset,i)=><path transform={'translate('+offset+') scale('+(i<2?1:.6)+')'} d="M0-12Q1 0 10 0Q1 0 0 12Q-1 0-10 0Q-1 0 0-12Z" fill="var(--gold)" stroke="var(--gold)"/>)}
+  </g>
+</svg>
