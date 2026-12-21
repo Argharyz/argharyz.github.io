@@ -1,0 +1,88 @@
+.hero {
+  isolation: isolate; position: relative; min-height: max(650px,100svh); overflow: hidden;
+  display: flex; align-items: center; padding: 7rem 0 8.5rem;
+  color: var(--ivory); background: #0a1c33;
+}
+.art,.art picture,.art img,.hero::before { position: absolute; inset: 0; width: 100%; height: 100% }
+.art { z-index: -2 }
+.art picture { opacity: 0; transition: opacity 1s ease }
+.art .current { opacity: 1 }
+.art img { object-fit: cover; object-position: 63% 50% }
+.hero::before {
+  content: ''; z-index: -1;
+  background: linear-gradient(180deg, #03102299, transparent 18%, transparent 73%, #030f20ae),
+    linear-gradient(90deg,#04132850, #05122827 38%,transparent 63%);
+}
+.intro { margin-left: max(9.5vw,(100vw - 1640px)/2); animation: arrive .9s both; text-shadow: 0 2px 16px #03112266 }
+.intro h1 { font-size: clamp(6rem,min(9.95vw,17svh),12rem); line-height: .97; letter-spacing: -.045em; margin-left: -.045em }
+.intro h1 em { display: block; color: var(--gold); font-size: .51em; font-weight: 400; margin: .32em 0 0 .065em; letter-spacing: -.035em }
+.ornament,.gallery-tools,.controls,.steps,.caption,.enter { display: flex; align-items: center }
+.ornament { color: var(--gold); gap: .55rem; margin: clamp(1.35rem,3.7svh,3rem) 0 1.1rem }
+.ornament i,.caption i { height: 1px; background: currentColor; width: 52px }
+.ornament i:last-child { width: 97px; background: linear-gradient(90deg,currentColor,transparent) }
+.ornament svg { width: 20px; height: 20px }
+.intro p { font-size: clamp(.98rem,1.2vw,1.32rem); line-height: 1.8; max-width: 31ch; letter-spacing: .02em; font-weight: 450; text-wrap: balance }
+.enter {
+  margin-top: clamp(1.65rem,4.25svh,3.5rem); padding: .94rem 1.65rem; width: fit-content;
+  font-size: clamp(.9rem,1.05vw,1.12rem); letter-spacing: .025em;
+  gap: 1.6rem; border-radius: 99px; border: 1px solid #edce96d9; background: #08182d88;
+  backdrop-filter: blur(8px);
+}
+.enter svg { color: var(--gold); transform: rotate(90deg); width: 19px }
+.enter:hover,.controls > button:hover { background: var(--gold); color: #0a1d35; text-shadow: none }
+.enter:hover svg { color: inherit }
+.gallery-tools { position: absolute; inset: auto var(--edge) clamp(2rem,5vh,4rem); justify-content: space-between }
+.caption { gap: 1.1rem; font: 1.2rem var(--serif); text-shadow: 0 2px 6px #051426 }
+.caption span { font: 600 .72rem Manrope,sans-serif; text-transform: uppercase; letter-spacing: .2em; color: var(--gold) }
+.caption b { font-weight: 600 }
+.caption i { color: var(--gold); width: 44px }
+.controls { gap: 1rem }
+.controls > button { border: 1px solid #f7e8cd99; border-radius: 50%; background: #08182d44; backdrop-filter: blur(6px) }
+.controls > button:first-child { transform: rotate(180deg) }
+.steps button { width: 29px }
+.steps span { display: block; width: 6px; height: 6px; background: #fff8e3ae; transform: rotate(45deg); transition: .4s }
+.steps [aria-pressed=true] span { background: var(--gold); outline: 1px solid var(--gold); outline-offset: 3px }
+[data-theme=light] .hero::before { background: linear-gradient(#05162b99, #f6c78508 22%, #f6c78512 70%, #051226ad), linear-gradient(90deg,#05132867, transparent 65%) }
+[data-theme=light] .enter { background: var(--ivory); color: #13243d; text-shadow: none }
+[data-theme=light] .enter svg { color: inherit }
+@media(max-aspect-ratio: 6/5) {
+  .art img { object-position: 70% 50% }
+  .hero::before, [data-theme=light] .hero::before {
+    background: linear-gradient(180deg,#0615298c,transparent 20%,transparent 76%,#030e20cf), linear-gradient(90deg,#041329c4, #05122871 52%,transparent);
+  }
+  .intro { margin-left: 7vw }
+}
+@media(max-width: 700px) {
+  .hero { min-height: max(620px,100svh); padding: 8rem 0 7rem }
+  .art img { object-position: 73% center }
+  .hero::before, [data-theme=light] .hero::before { background: linear-gradient(180deg,#03112877,transparent 22%,#091c3694 43%,#07152e75 68%,#030e20c9),linear-gradient(90deg,#04132989,transparent) }
+  .intro { margin-left: 7vw; padding-top: 10svh }
+  .intro h1 { font-size: clamp(4rem,19vw,6.5rem) }
+  .intro h1 em { font-size: .53em }
+  .intro p { font-size: .93rem; max-width: 28ch }
+  .ornament { margin: 1.45rem 0 .9rem }
+  .ornament i { width: 36px }
+  .ornament i:last-child { width: 75px }
+  .enter { margin-top: 1.6rem; padding: .8rem 1.4rem }
+  .caption { flex-direction: column; align-items: start; gap: .18rem; font-size: 1rem }
+  .caption i, .steps { display: none }
+  .caption span { font-size: .64rem }
+  .gallery-tools { bottom: 1.7rem }
+  .controls { gap: .65rem }
+}
+@media(max-width: 700px) and (max-height: 800px), (min-width: 480px) and (max-width: 700px) {
+  .hero { min-height: max(550px,100svh); padding-block: 5.6rem }
+  .art picture:first-child img { object-position: 58% center }
+  .intro { padding-top: 2svh }
+  .gallery-tools { bottom: 1rem }
+}
+@media(max-height: 620px) and (min-aspect-ratio: 6/5) {
+  header { padding-block: .7rem }
+  .hero { padding: 5.7rem 0; min-height: max(460px,100svh) }
+  .intro { padding: 0 }
+  .intro h1 { font-size: 4.4rem }
+  .ornament { margin: .8rem 0 .45rem }
+  .intro p { font-size: .87rem }
+  .enter { margin-top: 1rem; padding: .65rem 1.2rem }
+  .gallery-tools { bottom: 1rem }
+}

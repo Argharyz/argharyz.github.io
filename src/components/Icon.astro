@@ -1,0 +1,13 @@
+---
+const paths = {
+  search: 'M16 16l5 5 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z',
+  sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
+  moon: 'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',
+  arrow: 'M2 12h19m-7-7 7 7-7 7',
+  menu: 'M2 8h20M2 16h20',
+  close: 'M5 5l14 14M5 19 19 5',
+};
+interface Props { name: keyof typeof paths }
+const { name } = Astro.props;
+---
+<svg class={name} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>

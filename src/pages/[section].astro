@@ -1,0 +1,31 @@
+---
+import Archive from '../layouts/Archive.astro';
+import Icon from '../components/Icon.astro';
+import { collections, navigation } from '../data/archive';
+
+export function getStaticPaths() {
+  return collections.map((collection,i) => ({
+    params: {section: collection.slug}, props: {collection, name: navigation[i+1].name},
+  }));
+}
+const {collection, name} = Astro.props;
+---
+<Archive title={name} description={collection.intro}>
+  <div class="banner" style={'--plate: url(/art/'+collection.plate+'.webp)'}>
+    <div class="wrap">
+      <small>Academic Archive</small>
+      <h1>{name}</h1>
+      <p>{collection.intro}</p>
+    </div>
+  </div>
+  <div class="wrap reading">
+    <small>{collection.title} &nbsp; / &nbsp; Sample collection</small>
+    {collection.entries.map(entry => (
+      <article id={entry.id}>
+        <small>{entry.tag}</small>
+        <div><h2>{entry.title}</h2><p>{entry.text}</p></div>
+      </article>
+    ))}
+    <a class="more" href="/#overview">Academic Overview <Icon name="arrow"/></a>
+  </div>
+</Archive>

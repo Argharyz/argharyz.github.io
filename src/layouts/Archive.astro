@@ -1,0 +1,39 @@
+---
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+import '../styles/global.css';
+import '../styles/navigation.css';
+interface Props { title?: string; description?: string }
+const {title, description = 'A personal academic archive of courses, readings and reflections by Argharyz.'} = Astro.props;
+---
+<!doctype html>
+<html lang="en" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/compass.svg" />
+    <title>{title && title + ' · '}Argharyz Academic Archive</title>
+    <script is:inline>
+      try { document.documentElement.dataset.theme = localStorage.getItem('archive-theme') || 'dark'; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <footer class="wrap"><span>Argharyz Academic Archive</span><a class="more" href="#top">Back to top <Icon name="arrow" /></a></footer>
+    <script>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        const reveal = new IntersectionObserver(entries => {
+          for (const entry of entries) if (entry.isIntersecting) {
+            entry.target.classList.add('arrive');
+            reveal.unobserve(entry.target);
+          }
+        });
+        document.querySelectorAll('[data-reveal]').forEach(el => reveal.observe(el));
+      }
+    </script>
+  </body>
+</html>

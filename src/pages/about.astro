@@ -1,0 +1,21 @@
+---
+import Archive from '../layouts/Archive.astro';
+import Icon from '../components/Icon.astro';
+---
+<Archive title="About">
+  <div class="banner" style="--plate: url(/art/ascent.webp)">
+    <div class="wrap"><small>Argharyz</small><h1>About</h1><p>A personal academic archive.</p></div>
+  </div>
+  <div class="wrap reading">
+    <article><small>The collection</small><div>
+      <h2>Argharyz Academic Archive</h2>
+      <p>This is a place to keep questions in view as they move between courses, books and everyday observations. The opening collection looks at the sky through geometry, astronomy and painting.</p>
+      <p>The public entries are original examples. Personal course files and private study notes stay outside this collection.</p>
+    </div></article>
+    <article><small>The artwork</small><div>
+      <h2>Three views of the sky</h2>
+      <p>The Celestial Stair, The Armillary Sphere and The Reading Room are AI-generated illustrations created for this archive. Use the arrows on the home page to move between them.</p>
+    </div></article>
+    <a class="more" href="/#overview">Academic Overview <Icon name="arrow"/></a>
+  </div>
+</Archive>

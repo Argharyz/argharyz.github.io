@@ -1,0 +1,28 @@
+---
+import Archive from '../layouts/Archive.astro';
+import Gallery from '../components/Gallery.astro';
+import Icon from '../components/Icon.astro';
+import { collections, navigation } from '../data/archive';
+---
+<Archive>
+  <Gallery />
+  <div class="wrap" id="overview">
+    <section class="overview" data-reveal>
+      <div><small>Archive index</small><h2>Academic Overview</h2></div>
+      <p>This collection follows a question across subjects. Start with a study path, trace an idea through the library, or read the journal.</p>
+    </section>
+    {collections.map((section,i) => (
+      <section class="row" data-reveal>
+        <a class="plate" href={'/'+section.slug+'/'} aria-label={'Browse '+section.title}>
+          <img loading="lazy" src={'/art/'+section.plate+'-mobile.webp'} alt=""/>
+        </a>
+        <div>
+          <small>0{i+1} &nbsp; / &nbsp; {navigation[i+1].name}</small>
+          <h2>{section.title}</h2>
+          {section.entries.map(entry => <a class="entry" href={'/'+section.slug+'/#'+entry.id}>{entry.title}<Icon name="arrow" /></a>)}
+          <a class="more" href={'/'+section.slug+'/'}>View {navigation[i+1].name}<Icon name="arrow" /></a>
+        </div>
+      </section>
+    ))}
+  </div>
+</Archive>

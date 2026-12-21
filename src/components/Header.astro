@@ -1,0 +1,77 @@
+---
+import { navigation, index } from '../data/archive';
+import Icon from './Icon.astro';
+---
+<header>
+  <a class="brand" href="/"><img src="/compass.svg" width="46" height="46" alt="" />Argharyz</a>
+  <nav id="navigation" aria-label="Main">
+    {navigation.map(page => <a href={page.href} aria-current={Astro.url.pathname === page.href ? 'page' : undefined}>{page.name}</a>)}
+  </nav>
+  <div class="tools">
+    <button aria-label="Find a page or title" id="find"><Icon name="search" /></button>
+    <span></span>
+    <button aria-label="Light reading mode" id="theme"><Icon name="sun" /><Icon name="moon" /></button>
+    <button aria-label="Menu" id="toggle" aria-expanded="false" aria-controls="navigation"><Icon name="menu" /><Icon name="close" /></button>
+  </div>
+</header>
+<dialog aria-label="Archive index">
+  <form method="dialog"><Icon name="search" /><input autofocus placeholder="Find a page or title" aria-label="Find a page or title" type="search" /><button aria-label="Close"><Icon name="close" /></button></form>
+  <div class="results">
+    {index.map(item => <a href={item.href}>{item.name}<Icon name="arrow" /></a>)}
+    <p hidden>No matching titles</p>
+  </div>
+</dialog>
+<script>
+  const header = document.querySelector('header')!;
+  const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+  const toggle = document.querySelector<HTMLButtonElement>('#toggle')!;
+  const dialog = document.querySelector('dialog')!;
+  const field = dialog.querySelector('input')!;
+  const links = [...dialog.querySelectorAll('a')];
+  const menu = (open: boolean) => {
+    header.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.onclick = () => menu(!header.classList.contains('open'));
+  document.addEventListener('click', e => {
+    if (!header.contains(e.target as Node)) menu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && header.classList.contains('open')) {
+      menu(false);
+      toggle.focus();
+    }
+  });
+  const track = () => header.classList.toggle('scrolled', scrollY > 36);
+  track();
+  window.addEventListener('scroll', track, {passive:true});
+  const updateTheme = () => theme.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'light'));
+  updateTheme();
+  theme.onclick = () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    updateTheme();
+    try {localStorage.setItem('archive-theme', root.dataset.theme)} catch {}
+  };
+  function filter() {
+    for (const link of links) link.hidden = !link.textContent.toLowerCase().includes(field.value.trim().toLowerCase());
+    dialog.querySelector('p')!.hidden = links.some(a => !a.hidden);
+  }
+  document.querySelector<HTMLButtonElement>('#find')!.onclick = () => {
+    menu(false);
+    field.value = '';
+    filter();
+    dialog.showModal();
+    field.focus();
+  };
+  field.oninput = filter;
+  field.onkeydown = e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      links.find(a => !a.hidden)?.click();
+    }
+  };
+  dialog.onclick = e => {
+    if (e.target === dialog || (e.target as Element).closest('a')) dialog.close();
+  };
+</script>
