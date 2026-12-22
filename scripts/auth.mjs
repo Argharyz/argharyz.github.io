@@ -64,7 +64,7 @@ assert.equal((await visitAdmin(callback,flow)).status,403);
 userId=311954723;
 assert.equal((await visitAdmin(callback+'wrong',flow)).status,403);
 const success=await visitAdmin(callback,flow);
-assert.equal(success.headers.get('Location'),origin+'/?course=calculus');
+assert.equal(success.headers.get('Location'),origin+'/?course=calculus&sessionCheck=1');
 const session=success.headers.getSetCookie().find(s=>s.startsWith('__Host-admin='));
 assert.match(session,/HttpOnly; Secure; SameSite=Lax/);
 assert.equal((await visitAdmin('/api',session.split(';')[0])).status,200);
