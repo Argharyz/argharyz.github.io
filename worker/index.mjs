@@ -16,7 +16,8 @@ async function authorize(request,env){
     return payload.email===env.ADMIN_EMAIL;
   }catch{return false}
 }
-const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; form-action 'self'"};
+// Chrome checks the logout form's 303 destination as well as its POST URL.
+const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; form-action 'self' https://argharyz.github.io"};
 const json=(data,status=200)=>Response.json(data,{status,headers});
 export function handler(auth,connect){
   return async(request,env)=>{
