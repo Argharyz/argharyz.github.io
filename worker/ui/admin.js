@@ -12,12 +12,26 @@ const field=k=>form.elements.namedItem(k);
 const course=field('course'),item=field('id'),upload=field('file');
 const body=document.querySelector('#body'),edit=document.querySelector('#edit'),remove=document.querySelector('#remove');
 let data,current,busy=false;
+let pending=[];
+const queue=document.querySelector('#queue'),progress=document.querySelector('#progress');
+const submit=form.querySelector('[type=submit]');
+function resetQueue(){
+  pending=[];
+  queue.hidden=true;
+  queue.querySelector('div').replaceChildren();
+  progress.textContent='';
+  field('name').disabled=field('name').parentElement.hidden=false;
+  submit.textContent='保存并公开';
+}
 function today(){
   const d=new Date();
   return new Date(d.getTime()-60000*d.getTimezoneOffset()).toISOString().slice(0,10);
 }
 function select(){
   current=data.list.find(r=>r.id===item.value&&r.course===course.value);
+  resetQueue();
+  upload.multiple=!current;
+  document.querySelector('#fileLabel').textContent=current?'替换原件':'上传原件，可多选';
   upload.value='';upload.setCustomValidity('');upload.required=!current;
   field('public').checked=false;
   for(const k of ['name','description','tags','date','purpose'])
@@ -35,7 +49,7 @@ function refresh(){
 async function request(path,options){
   const res=await fetch(path,options);
   const value=await res.json();
-  if(!res.ok)throw Error(value.error||'访问失败');
+  if(!res.ok)throw Object.assign(Error(value.error||'访问失败'),{status:res.status});
   return value;
 }
 async function load(){
@@ -46,8 +60,9 @@ async function load(){
   field('purpose').replaceChildren(...data.purposes.map(s=>new Option(s,s)));
   refresh();form.hidden=false;setup();
 }
-course.onchange=refresh;item.onchange=select;
+item.onchange=select;
 upload.onchange=()=>{
+  resetQueue();
   const file=upload.files[0];
   if(!file){select();return}
   upload.setCustomValidity(file.size>5242880?'请选择不超过 5 MiB 的文件':'');
@@ -55,7 +70,119 @@ upload.onchange=()=>{
   document.querySelector('#info').textContent=file.name+' · '+(file.type||file.name.split('.').pop())+' · '+file.size+' B · '+today();
   body.hidden=edit.hidden=true;
   field('public').checked=false;
+  if(!current&&upload.files.length>1)prepareQueue();
 };
+const keys=['name','course','purpose','tags','date','description'];
+function prepareQueue(){
+  queue.hidden=false;
+  field('name').disabled=field('name').parentElement.hidden=true;
+  upload.setCustomValidity('');
+  pending=Array.from(upload.files,file=>{
+    const row=document.createElement('details'),summary=document.createElement('summary');
+    const fields=document.createElement('div'),controls={};
+    fields.className='fields';
+    row.append(summary,fields);
+    const entry={file,row,summary,controls,state:'待上传'};
+    for(const key of keys){
+      const label=field(key).parentElement.cloneNode(true);
+      const input=controls[key]=label.querySelector('[name]');
+      input.removeAttribute('name');
+      label.hidden=input.disabled=false;
+      input.value=key==='name'?file.name:field(key).value;
+      input.oninput=()=>{if(key!=='name')label.dataset.custom='';describe(entry)};
+      fields.append(label);
+    }
+    const reset=document.createElement('button'),drop=document.createElement('button');
+    reset.type=drop.type='button';
+    reset.textContent='恢复统一设置';
+    reset.onclick=()=>{
+      for(const key of keys.slice(1)){
+        controls[key].value=field(key).value;
+        delete controls[key].parentElement.dataset.custom;
+      }
+      describe(entry);
+    };
+    drop.textContent='移出队列';
+    drop.onclick=()=>{
+      pending=pending.filter(p=>p!==entry);row.remove();
+      if(!pending.length){select();return}
+      refreshCount();
+    };
+    row.append(reset,drop);
+    queue.querySelector('div').append(row);
+    describe(entry);
+    return entry;
+  });
+  refreshCount();
+}
+function describe({summary,file,controls,state}){
+  summary.textContent=file.name+' · '+title(controls.course.value)+' / '+controls.purpose.value+
+    (controls.tags.value?' · '+controls.tags.value:'')+' — '+state;
+}
+function refreshCount(){
+  $('#info').textContent='待上传 '+pending.length+' 份';
+  submit.textContent='上传并公开 '+pending.length+' 份';
+  field('public').checked=false;
+}
+for(const key of keys.slice(1))field(key).oninput=()=>{
+  for(const entry of pending){
+    const input=entry.controls[key];
+    if(!input.parentElement.hasAttribute('data-custom'))input.value=field(key).value;
+    describe(entry);
+  }
+};
+form.addEventListener('invalid',e=>{
+  const row=e.target.closest('details');
+  if(row)row.open=true;
+},true);
+async function uploadQueue(){
+  if(busy)return;
+  busy=true;
+  const total=pending.length,lines=[];
+  editor.oncancel=e=>e.preventDefault();
+  const buttons=[...editor.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled)')];
+  buttons.forEach(b=>b.disabled=true);
+  let head=data.head;
+  try{
+    for(const entry of [...pending]){
+      const {file,controls,row}=entry;
+      progress.textContent='正在上传 '+(lines.length+1)+' / '+total+' · '+file.name;
+      const args=new FormData();
+      for(const key of keys)args.set(key,controls[key].value);
+      args.set('file',file);args.set('action','create');args.set('head',head);
+      args.set('public',field('public').checked?'yes':'');
+      try{
+        if(!file.size||file.size>5242880)throw Object.assign(Error('文件为空或超过 5 MiB'),{status:413});
+        const result=await request('/api',{method:'POST',body:args,headers:{'X-Archive-Action':'save'}});
+        head=result.sha;saved();
+        lines.push('✓ '+file.name);
+        pending=pending.filter(p=>p!==entry);
+        row.remove();
+      }catch(e){
+        entry.state=e.message;describe(entry);
+        lines.push('× '+file.name+' · '+e.message);
+        if(![400,413].includes(e.status))break;
+      }
+    }
+    const message='已上传 '+(total-pending.length)+' 份，未完成 '+pending.length+' 份';
+    report.textContent=message+'\n'+lines.join('\n');
+    status.textContent=message;
+    if(pending.length){
+      data.head=head;
+      editor.onclose=()=>location.reload();
+      refreshCount();
+      progress.textContent=message+'。请核对失败项，若网络中断或版本冲突，请刷新核对后再上传。';
+      editor.scrollTop=0;
+    }else{
+      editor.onclose=null;editor.close();resetQueue();
+      try{await load()}catch{status.textContent=message+'，请刷新列表'}
+    }
+  }finally{
+    buttons.forEach(b=>b.disabled=false);
+    editor.oncancel=null;
+    busy=false;
+  }
+}
 edit.onclick=async()=>{
   const row=current;
   try{
@@ -80,7 +207,7 @@ async function save(action,confirmation){
   }catch(e){alert(e.message)}
   finally{busy=false}
 }
-form.onsubmit=e=>{e.preventDefault();save(current?'update':'create')};
+form.onsubmit=e=>{e.preventDefault();if(pending.length)return uploadQueue();save(current?'update':'create')};
 remove.onclick=()=>{
   if(!current||!confirm('确认删除 '+current.name+'？已有示例仅撤下列表，Git 历史仍保留。'))return;
   const typed=prompt('再次确认，请输入完整显示名称：'+current.name);

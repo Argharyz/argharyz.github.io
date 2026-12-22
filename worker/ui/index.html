@@ -16,6 +16,12 @@ input[type=checkbox]{accent-color:#93651b;min-height:18px;width:18px;vertical-al
 tr:has(:checked){background:#b5893e0d}
 dialog{color:inherit;background:#fdfbf6;border:1px solid #b5893e;width:min(86vw,620px);padding:1.5rem}
 dialog::backdrop{background:#102d5455}
+#queue details{border-top:1px solid #b5893e66;padding:.7rem 0}
+#queue summary{cursor:pointer;overflow-wrap:anywhere}
+#queue .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.6rem;margin:.6rem 0}
+#queue label{margin:0;min-width:0}
+#queue [data-custom]{color:#91671f}
+#progress:not(:empty){display:block;position:sticky;bottom:0;padding:.6rem;background:#fdfbf6;border-top:1px solid #b5893e;overflow-wrap:anywhere}
 #selected{margin-right:auto;color:#91671f}nav{justify-content:end}
 #add{background:#102d54;color:white}
 #report{white-space:pre-wrap;overflow-wrap:anywhere;max-height:12rem;overflow:auto}
@@ -51,7 +57,7 @@ td:last-child{width:100%}td button{padding:.5rem .75rem}button{min-height:44px}#
 <label>课程<select name="course"></select></label>
 <label hidden>资料<select name="id"></select></label>
 <hr>
-<label>上传或替换原件（最大 5 MiB）<input type="file" name="file" accept=".pdf,.md,.mdx,.txt,.tex,.jpg,.jpeg,.png,.gif,.webp,.docx,.pptx,.zip"></label>
+<label><span id="fileLabel">上传原件</span>（每份最大 5 MiB）<input type="file" name="file" accept=".pdf,.md,.mdx,.txt,.tex,.jpg,.jpeg,.png,.gif,.webp,.docx,.pptx,.zip"></label>
 <small id="info"></small>
 <label>显示名称（含扩展名）<input required name="name" maxlength="160"></label>
 <label>用途<select name="purpose"></select></label>
@@ -60,6 +66,11 @@ td:last-child{width:100%}td button{padding:.5rem .75rem}button{min-height:44px}#
 <label>资料简介<textarea name="description" maxlength="2000"></textarea></label>
 <button type="button" id="edit">编辑文本源文件</button>
 <textarea id="body" hidden aria-label="源码"></textarea>
+<section id="queue" hidden>
+<p>上方设置统一应用。展开文件可单独修改，金色字段保留单独设置。</p>
+<div></div>
+</section>
+<output id="progress" aria-live="polite"></output>
 <label><input type="checkbox" name="public" value="yes" required> 确认内容会在公开仓库和网站发布，历史版本可能永久保留。已检查隐私和版权。</label>
 <button type="submit">保存并公开</button>
 <button type="button" id="remove">删除资料</button>
