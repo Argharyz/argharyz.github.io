@@ -1,0 +1,71 @@
+% !TeX program = xelatex
+\documentclass[UTF8,11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=22mm,top=23mm,bottom=23mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,tikz,fancyhdr}
+\definecolor{ink}{HTML}{174D60}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\color{ink}\sffamily CALCULUS I \quad 微积分 I}\rhead{\color{ink}\kind}
+\cfoot{\small\thepage}
+\setlength{\parindent}{0pt}
+\linespread{1.18}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\sct}[2]{\par\medskip{\large\bfseries\color{ink}#1}\hfill{\small #2}\par\smallskip}
+\newcommand{\q}[1]{\par\medskip\textbf{\color{ink}#1}\quad}
+\newcommand{\blank}{\underline{\hspace{25mm}}}
+\newcommand{\pts}[1]{\par{\small\color{ink}评分\quad #1}\par}
+\newcommand{\kind}{期末模拟卷 A}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 微积分 I \quad 期末模拟卷 A}\\[3mm]
+建议用时 120 分钟 \quad 满分 100 分 \qquad 姓名 \blank
+\end{center}
+请另纸作答。填空题只写结果，其余各题须写出主要步骤和理由。
+\sct{一、填空题}{每题 5 分，共 30 分}
+\q{1.} 若 $\displaystyle\lim_{x\to0}\frac{(1+ax)^{1/x}-e^a}{x e^a}=-2$，则实数 $a=$ \blank。
+\vfill
+\q{2.} 设 $f(x)=e^{2x}\ln(1+x^2)$，则 $f^{(6)}(0)=$ \blank。
+\vfill
+\q{3.} $\displaystyle\lim_{n\to\infty}\sum_{k=1}^n\frac{n}{n^2+2nk+2k^2}=$ \blank。
+\vfill
+\q{4.} $\displaystyle\int\frac{\cos x}{1+\sin^2 x}\,e^{\arctan(\sin x)}\dd x=$ \blank。
+\vfill
+\q{5.} 曲线 $y=\sqrt x$ 与 $y=x^2$ 围成的区域绕直线 $y=1$ 旋转一周，所得体积为 \blank。
+\vfill
+\q{6.} $\displaystyle\int_0^{+\infty}\frac{\ln(1+x)}{(1+x)^3}\dd x=$ \blank。
+\vfill
+\sct{二、计算与求解}{每题 8 分，共 40 分}
+\q{1.} 求所有使下列极限存在且有限的实数 $a,b$，并求此极限。
+\[
+\lim_{x\to0}\frac{\ln(1+x)-\sin x+ax^2+bx^3}{|x|^3}.
+\]
+\vfill
+\q{2.} 求不定积分 $\displaystyle\int\frac{x\arctan x}{(1+x^2)^2}\dd x$。
+\vfill
+\newpage
+\sct{二、计算与求解（续）}{每题 8 分}
+\q{3.} 求定积分 $\displaystyle I=\int_0^{\pi/2}\frac{x}{2+\sin 2x}\dd x$。
+\vfill
+\q{4.} 设方程 $e^{x+y}+xy=1$ 在原点附近确定了二阶可导函数 $y=y(x)$，且 $y(0)=0$。求 $y'(0)$、$y''(0)$，并判断 $g(x)=x+y(x)$ 在 $x=0$ 处是否取得极值。若取得，指出类型。
+\vfill
+\q{5.} 已知直线 $L:(x,y,z)=(1,0,1)+t(2,-1,2)$，其中 $t\in\mathbb R$，平面 $\Pi:x+2y+2z=6$。求包含 $L$ 且与 $\Pi$ 垂直的平面方程、$L$ 在 $\Pi$ 上的正投影直线方程及 $L$ 与 $\Pi$ 所成角的正弦值。
+\vfill
+\sct{三、积分极限}{共 10 分}
+设 $n$ 为正整数，记
+\[
+ A_n=\int_0^2 (x-1)^2 e^{n(2x-x^2)}\dd x .
+\]
+\q{1.}（6 分）求 $\displaystyle\lim_{n\to\infty}\sqrt[n]{A_n}$，并严格证明。
+ 
+\q{2.}（4 分）设 $f$ 在 $[0,2]$ 上连续，求
+$\displaystyle\lim_{n\to\infty}\frac{\int_0^2 f(x)(x-1)^2e^{n(2x-x^2)}\dd x}{A_n}$。
+\vfill
+\sct{四、证明题}{共 6 分}
+设 $f$ 在 $[0,1]$ 上有连续导数。求使下式对所有这样的 $f$ 都成立的最小常数 $C$，并证明你的结论。
+\[
+\left(\int_0^1 f(x)\dd x-\frac{f(0)+f(1)}2\right)^2
+\le C\int_0^1 [f'(x)]^2\dd x .
+\]
+\vfill
+\sct{五、函数分析与作图}{共 14 分}
+讨论函数 $\displaystyle y=\frac{x^3}{(x-1)^2}$ 的定义域、单调区间、极值、凹凸区间与拐点，求出全部渐近线及曲线与斜渐近线的交点，并画出草图。
+\end{document}
