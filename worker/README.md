@@ -1,8 +1,12 @@
 # Archive administration
 
-The public Pages site has no write credentials. This optional Worker serves a separate administrator form and same-origin API. The checked-in configuration disables workers.dev and preview URLs. Do not put credentials in this repository, in Astro public variables, or in browser storage.
+The public Pages site has no write credentials. The Worker serves a separate administrator form and same-origin API at https://argharyz-materials.argharyz-archive.workers.dev. Preview URLs are disabled. Do not put credentials in this repository, in Astro public variables, or in browser storage.
 
-## Before enabling
+## Current deployment
+
+Sign in with the owner GitHub account. The OAuth callback at /callback checks the numeric account ID. The owner session lasts one hour. Use the logout button on a shared device. GitHub App installation access is restricted to the single archive repository. Store CLIENT_ID, CLIENT_SECRET, APP_ID, APP_PRIVATE_KEY (PKCS#8), INSTALLATION_ID and SESSION_KEY only in Worker secrets. Rotate SESSION_KEY to expire all sessions. Leave ACCESS_ISSUER unset for GitHub login. If migrating hosts, change the origin in login.mjs, the GitHub App callback and the public Pages link together.
+
+## Optional alternative using Cloudflare Access
 
 1. Use a dedicated hostname on a Cloudflare zone that you control. Protect every path with a Cloudflare Access self-hosted application. Require the administrator's exact email and MFA at the identity provider. No bypass policies. Check account costs before creating anything.
 2. Install a dedicated GitHub App on Argharyz/argharyz.github.io only. Give it repository Contents read/write and metadata read, with no workflow permission. Check whether main allows the App's commits. Use a test repository with a separate installation for integration testing before production.

@@ -39,3 +39,33 @@ assert.equal(response.status,200);
 assert.equal(installs,1);
 assert.equal((await response.json()).head,'head');
 console.log('Verified simulated Access identity, audience, expiry, app signature and single-repository grant');
+
+const origin='https://argharyz-materials.argharyz-archive.workers.dev';
+const oauth={...env,ACCESS_ISSUER:'',CLIENT_ID:'test',CLIENT_SECRET:'test',SESSION_KEY:crypto.randomUUID()};
+const visitAdmin=(path,cookie='')=>worker.fetch(new Request(origin+path,{headers:{Cookie:cookie}}),oauth);
+const start=await visitAdmin('/?course=calculus');
+const flow=start.headers.get('Set-Cookie').split(';')[0];
+const target=new URL(start.headers.get('Location'));
+const callback='/callback?code=test&state='+target.searchParams.get('state');
+const previous=globalThis.fetch;
+let userId=1;
+globalThis.fetch=async(url,opts)=>{
+  if(url==='https://github.com/login/oauth/access_token'){
+    const {code_verifier}=JSON.parse(opts.body);
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code_verifier));
+    assert.equal(Buffer.from(hash).toString('base64url'),target.searchParams.get('code_challenge'));
+    return Response.json({access_token:'test'});
+  }
+  if(url==='https://api.github.com/user')return Response.json({id:userId});
+  return previous(url,opts);
+};
+assert.equal((await visitAdmin('/api')).status,403);
+assert.equal((await visitAdmin(callback,flow)).status,403);
+userId=311954723;
+assert.equal((await visitAdmin(callback+'wrong',flow)).status,403);
+const success=await visitAdmin(callback,flow);
+assert.equal(success.headers.get('Location'),origin+'/?course=calculus');
+const session=success.headers.getSetCookie().find(s=>s.startsWith('__Host-admin='));
+assert.match(session,/HttpOnly; Secure; SameSite=Lax/);
+assert.equal((await visitAdmin('/api',session.split(';')[0])).status,200);
+console.log('Verified owner-only GitHub sign-in, PKCE, state and authenticated API');

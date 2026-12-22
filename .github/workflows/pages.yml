@@ -27,7 +27,7 @@ jobs:
       - run: node scripts/security.mjs && node scripts/auth.mjs
       - run: pnpm build
         env:
-          PUBLIC_ARCHIVE_ADMIN: ${{ vars.PUBLIC_ARCHIVE_ADMIN }}
+          PUBLIC_ARCHIVE_ADMIN: ${{ vars.PUBLIC_ARCHIVE_ADMIN || 'https://argharyz-materials.argharyz-archive.workers.dev' }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

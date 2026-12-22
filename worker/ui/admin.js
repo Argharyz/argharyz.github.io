@@ -1,4 +1,4 @@
-const form=document.querySelector('form'),status=document.querySelector('output');
+const form=document.querySelector('form:not(#logout)'),status=document.querySelector('output');
 const field=k=>form.elements.namedItem(k);
 const course=field('course'),item=field('id'),upload=field('file');
 const body=document.querySelector('#body'),edit=document.querySelector('#edit'),remove=document.querySelector('#remove');

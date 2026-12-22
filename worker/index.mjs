@@ -1,6 +1,7 @@
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import {change,courses,purposes,limit,requireInput} from './core.mjs';
 import {repository} from './github.mjs';
+import {withLogin} from './login.mjs';
 
 let keyset;
 async function authorize(request,env){
@@ -51,4 +52,6 @@ export function handler(auth,connect){
     }
   };
 }
-export default {fetch:handler(authorize,repository)};
+const access=handler(authorize,repository);
+const github=withLogin(handler(async()=>true,repository));
+export default {fetch:(request,env)=>env.ACCESS_ISSUER?access(request,env):github(request,env)};
