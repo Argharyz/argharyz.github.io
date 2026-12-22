@@ -1,50 +1,77 @@
 ---
-import {notesFor} from '../../data/notes';
+import Archive from '../../layouts/Archive.astro';
+import Seal from '../../components/Seal.astro';
 import Materials from '../../components/Materials.astro';
-import Course from '../../layouts/Course.astro';
-import {courses} from '../../data/catalog';
+import {courses,subjects} from '../../data/catalog';
+import {listFiles,categories} from '../../data/files';
+import '../../styles/files.css';
 export function getStaticPaths(){
   return courses.map(course=>({params:{slug:course.slug},props:{course}}));
 }
 const {course:c}=Astro.props;
-const notes=await notesFor(c.slug);
-const toc=[{slug:'overview',text:'Overview'},{slug:'outline',text:'Course outline'},{slug:'question',text:'Opening question'},{slug:'materials',text:'Course materials'}];
+const files=(await listFiles(c)).sort((a,b)=>b.updated.localeCompare(a.updated));
 ---
-<Course course={c} toc={toc}>
-  <section><h2 id="overview">Overview</h2><p>{c.summary}</p></section>
-  <section class="chapter" data-course={c.slug}>
-    <h2 id="outline">Course outline</h2>
-    <output aria-live="polite"></output><progress aria-label="Completed chapters" max={c.topics.length} value="0"></progress>
-    <ol>{c.topics.map((topic,i)=><li id={'part-'+(i+1)}>
-      <div><label><input type="checkbox" value={topic}/>{topic}</label>
-        {notes.filter(n=>n.entry.data.chapter===i+1).map(n=><a class="note-link" href={n.href}>{n.entry.data.title} →</a>)}</div>
-    </li>)}</ol>
-  </section>
-  <section><h2 id="question">Opening question</h2><p>{c.question}</p></section>
-  <section><h2 id="materials">Course materials</h2><Materials course={c}/></section>
-</Course>
+<Archive title={c.title} description={c.title+' · Academic file archive'}>
+  <div class="wrap archive-files">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/courses/">Courses</a> / <a href={'/courses/?subject='+c.subject}>{subjects[c.subject]}</a>
+    </nav>
+    <div class="file-mast">
+      <div><small>Academic file archive</small><h1>{c.title}</h1><span lang="zh-CN">{c.zh}</span></div>
+      <Seal id={c.slug}/>
+    </div>
+    <section id="materials" lang="zh-Hans" aria-label="课程资料">
+      <div class="file-controls">
+        <div class="file-tabs" role="group" aria-label="资料分类">
+          {categories.map((cat,i)=><button aria-pressed={i===0}>{cat}</button>)}
+        </div>
+        <select aria-label="排序方式" id="order">
+          <option value="recent">更新日期 ↓</option><option value="oldest">更新日期 ↑</option>
+          <option value="az">文件名称 ↑</option><option value="za">文件名称 ↓</option>
+        </select>
+        <button class="upload" disabled title="暂未开放上传">＋ 上传资料</button>
+      </div>
+      <div class="file-row file-head" aria-hidden="true">
+        <span>文件名称</span><span>类型</span><span>文件大小</span><span>更新日期</span><span>操作</span>
+      </div>
+      <ul class="file-list">
+        {files.map(f=><li class="file-row" data-category={f.category}>
+          <strong><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 1H14L21 8V27H3ZM14 1V8H21M7 14H17M7 19H15"/></svg><span>{f.name}</span></strong>
+          <span>{f.type}</span><span>{f.size}</span><time datetime={f.updated}>{f.updated}</time>
+          <div class="actions">
+            {f.view?<a href={f.view}>查看</a>:f.kind?<button data-kind={f.kind}>查看</button>:null}
+            <a download={f.name} href={f.raw}>下载 ↓</a>
+          </div>
+        </li>)}
+      </ul>
+      <p class="empty" role="status" hidden={files.length>0}>暂无资料</p>
+      <Materials/>
+    </section>
+  </div>
+</Archive>
 <script>
-  const list=document.querySelector<HTMLElement>('[data-course]')!;
-  const boxes=[...list.querySelectorAll('input')];
-  const key='atlas:chapters:'+list.dataset.course;
-  let local=true;
-  function update(){
-    const done=boxes.filter(b=>b.checked);
-    list.querySelector('progress')!.value=done.length;
-    list.querySelector('output')!.value=done.length+' of '+boxes.length+' completed · '+(local?'This browser':'Session only');
+  const tabs=document.querySelectorAll<HTMLButtonElement>('.file-tabs button');
+  const list=document.querySelector('.file-list')!;
+  const rows=[...list.querySelectorAll('li')];
+  const empty=document.querySelector<HTMLElement>('.empty')!;
+  tabs.forEach((tab,index)=>tab.onclick=()=>{
+    tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)));
+    for(const row of rows)row.hidden=index!==0 && row.dataset.category!==tab.textContent;
+    empty.hidden=rows.some(r=>!r.hidden);
+  });
+  const order=document.querySelector<HTMLSelectElement>('#order')!;
+  const collator=new Intl.Collator('zh-CN',{numeric:true});
+  const name=(row:HTMLElement)=>row.querySelector('strong')!.textContent!;
+  const date=(row:HTMLElement)=>row.querySelector('time')!.dateTime;
+  function sort(){
+    const mode=order.value;
+    rows.sort((a,b)=>{
+      const byName=collator.compare(name(a),name(b));
+      if(mode==='az'||mode==='za')return mode==='az'?byName:-byName;
+      return date(a).localeCompare(date(b))*(mode==='recent'?-1:1)||byName;
+    });
+    list.append(...rows);
   }
-  function restore(){
-    try {
-      const saved=JSON.parse(localStorage.getItem(key)||'[]');
-      for(const b of boxes)b.checked=Array.isArray(saved)&&saved.includes(b.value);
-    } catch {local=false}
-    update();
-  }
-  list.onchange=()=>{
-    try {localStorage.setItem(key,JSON.stringify(boxes.filter(b=>b.checked).map(b=>b.value)))}
-    catch {local=false}
-    update();
-  };
-  window.addEventListener('pageshow',restore);
-  restore();
+  order.onchange=sort;
+  sort();
 </script>

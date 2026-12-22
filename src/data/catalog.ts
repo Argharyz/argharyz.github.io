@@ -13,9 +13,11 @@ const schema = z.object({
   public: z.literal(true), sample: z.boolean(), title:text, zh:text,
   subject:z.enum(Object.keys(subjects) as (keyof typeof subjects)[]),
   year:text, term:text, status:z.enum(['Current','Planned','Archived']),
-  updated:z.iso.date(), summary:text, topics:z.array(text).min(1), question:text,
-  // Optional public resource identifiers for future readers. No local file paths.
-  resources:z.array(z.object({kind:z.enum(['markdown','pdf']),id:z.string().regex(/^[a-z0-9-]+$/),category:text,title:text,description:text,tex:z.boolean().optional()})).optional()
+  updated:z.iso.date(), summary:text, topics:z.array(text).optional(), question:text.optional(),
+  files:z.array(z.object({
+    path:z.string().regex(/^(materials|figures)\/[^/\\?#:]+\.[a-zA-Z0-9]+$/),
+    name:text.optional(), category:z.enum(['笔记','习题','其他资料']),updated:z.iso.date()
+  }).strict()).optional()
 }).strict();
 
 const source = import.meta.glob('./courses/*.json',{eager:true,import:'default'});

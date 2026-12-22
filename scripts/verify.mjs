@@ -8,14 +8,14 @@ for(const file of await readdir('src/data/courses')){
   const course=JSON.parse(await readFile('src/data/courses/'+file,'utf8'));
   if(course.public!==true)continue;
   pages.push('courses/'+file.slice(0,-5)+'/index.html');
-  for(const item of course.resources||[]){
-    if(item.kind==='pdf')materials.add('materials/'+item.id+'.pdf');
-    if(item.tex)materials.add('materials/'+item.id+'.tex');
-  }
+  for(const item of course.files||[])materials.add(item.path);
 }
 for(const course of await readdir('src/notes')){
   for(const file of await readdir('src/notes/'+course)){
-    if(/^[a-z0-9-]+\.mdx?$/.test(file)) pages.push('courses/'+course+'/'+file.split('.')[0]+'/index.html');
+    if(/^[a-z0-9-]+\.mdx?$/.test(file)){
+      pages.push('courses/'+course+'/'+file.split('.')[0]+'/index.html');
+      materials.add('originals/'+course+'/'+file);
+    }
   }
 }
 const files = new Set();
@@ -25,7 +25,7 @@ async function inspect(rel = '') {
     assert(!entry.isSymbolicLink(), 'Unexpected symlink ' + path);
     if (entry.isDirectory()) await inspect(path + '/');
     else {
-      assert(pages.includes(path) || materials.has(path) || /^figures\/[a-z0-9-]+\.(?:svg|png|jpe?g|webp)$/.test(path) || /^(?:_astro\/[\w.-]+\.(?:css|js|woff2?|ttf)|compass\.svg)$/.test(path),
+      assert(pages.includes(path) || materials.has(path) || /^figures\/[a-z0-9-]+\.(?:svg|png|jpe?g|webp)$/.test(path) || /^(?:_astro\/[\w.-]+\.(?:css|m?js|woff2?|ttf)|compass\.svg)$/.test(path),
         'Unexpected public file: ' + path);
       files.add(path);
     }
@@ -38,7 +38,7 @@ for (const file of pages) {
   assert(!/<(?:img|picture)\b|\/art\//.test(html) || /^courses\/[^/]+\/[^/]+\/index.html$/.test(file), 'Unexpected imagery in ' + file);
   assert.equal(html.match(/<h1\b/g)?.length, 1, file);
   for (const [,url] of html.matchAll(/(?:src|href)="(\/[^"]*)"/g)) {
-    const path = url.slice(1).split(/[?#]/)[0];
+    const path = decodeURIComponent(url.slice(1).split(/[?#]/)[0]);
     assert(files.has(!path || path.endsWith('/') ? path+'index.html' : path), file+' links to '+url);
   }
 }

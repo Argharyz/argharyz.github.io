@@ -15,14 +15,24 @@
     "Accumulation and the integral"
   ],
   "question": "Sketch two different velocity curves that give the same total distance. What can the integral tell you about the journey?",
-  "resources": [
+  "files": [
     {
-      "id": "tangent",
-      "kind": "pdf",
-      "category": "Worksheet",
-      "title": "From a gap to a tangent",
-      "description": "Estimate velocity from two readings, find the exact tangent and check the size of the error. Includes answers.",
-      "tex": true
+      "path": "materials/tangent.pdf",
+      "name": "切线与瞬时速度练习.pdf",
+      "category": "习题",
+      "updated": "2026-12-22"
+    },
+    {
+      "path": "materials/tangent.tex",
+      "name": "切线与瞬时速度练习.tex",
+      "category": "其他资料",
+      "updated": "2026-12-22"
+    },
+    {
+      "path": "figures/tangent.svg",
+      "name": "抛物线与切线.svg",
+      "category": "其他资料",
+      "updated": "2026-12-22"
     }
   ]
 }

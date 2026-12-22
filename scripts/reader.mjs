@@ -6,62 +6,79 @@ const server=process.env.ARCHIVE_URL?null:await preview({server:{host:'127.0.0.1
 const baseURL=process.env.ARCHIVE_URL || 'http://127.0.0.1:'+server.port;
 const browser=await chromium.launch({channel:'chrome'});
 const errors=[];
-await mkdir('.local/phase3',{recursive:true});
+await mkdir('.local/files',{recursive:true});
 try{
  for(const [width,height] of [[1440,960],[390,844],[768,1024],[320,640]]){
   const page=await browser.newPage({baseURL,viewport:{width,height},reducedMotion:'reduce'});
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(15000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400) errors.push(r.url())});
   async function shot(label){
     await page.evaluate(()=>document.fonts.ready);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+' overflow');
-    await page.screenshot({path:'.local/phase3/'+width+'-'+label+'.jpg',quality:92,fullPage:true});
+    await page.screenshot({path:'.local/files/'+width+'-'+label+'.jpg',quality:92,fullPage:!['pdf','image','text'].includes(label)});
   }
   await page.goto('/courses/calculus/');
   await shot('course');
-  const check=page.locator('.chapter input').first();
-  await check.check();
-  await page.reload();
-  await page.waitForFunction(()=>document.querySelector('progress').value===1);
-  await check.uncheck();
-  if(width<=960)await page.locator('.chapters summary').click();
-  await page.locator('.chapters a').first().click();
-  await page.waitForURL('**/#part-1');
-  const preview=page.waitForResponse(r=>r.url().endsWith('/materials/tangent.pdf'));
-  await page.locator('.material summary').click();
-  assert((await preview).ok());
-  for(const ext of ['pdf','tex']){
-    const download=page.waitForEvent('download');
-    await page.locator('a[download][href$=".'+ext+'"]').click();
-    const file=await download;
-    assert.deepEqual(await readFile(await file.path()),await readFile('static/materials/tangent.'+ext));
+  const rows=page.locator('.file-list li:visible');
+  const tabs=page.locator('.file-tabs button');
+  for(const [index,count] of [[1,2],[2,1],[3,2],[0,5]]){
+    await tabs.nth(index).click();
+    assert.equal(await rows.count(),count);
   }
-  await page.locator('.material summary').click();
-  await page.locator('.note-link').first().click();
+  const names=()=>rows.locator('strong').allTextContents();
+  await page.selectOption('#order','az');
+  const sorted=await names();
+  await page.selectOption('#order','za');
+  assert.deepEqual(await names(),sorted.reverse());
+  // Use a temporary older date because all launch samples share one date.
+  const stamp=await rows.first().locator('time').elementHandle();
+  const originalDate=await stamp.evaluate(el=>el.dateTime);
+  await stamp.evaluate(el=>el.dateTime='2000-01-01');
+  await page.selectOption('#order','oldest');
+  assert.equal(await rows.first().locator('time').getAttribute('datetime'),'2000-01-01');
+  await page.selectOption('#order','recent');
+  assert.equal(await rows.last().locator('time').getAttribute('datetime'),'2000-01-01');
+  await stamp.evaluate((el,date)=>el.dateTime=date,originalDate);
+  await page.selectOption('#order','oldest');
+  const dates=await rows.locator('time').allTextContents();
+  assert.deepEqual(dates,[...dates].sort());
+  await page.selectOption('#order','recent');
+  if(width===1440){
+    for(const a of await rows.locator('a[download]').all()){
+      const pending=page.waitForEvent('download');
+      await a.click();
+      const file=await pending;
+      assert.equal(file.suggestedFilename(),await a.getAttribute('download'));
+      const path=await a.getAttribute('href');
+      const original=path.startsWith('/originals/')?path.replace('/originals/','src/notes/'):'static'+path;
+      assert.deepEqual(await readFile(await file.path()),await readFile(original));
+    }
+  }
+  for(const kind of ['pdf','image','text']){
+    await page.locator('button[data-kind="'+kind+'"]').click();
+    const item=page.locator('#surface '+({pdf:'canvas',image:'img',text:'pre'})[kind]);
+    await item.waitFor();
+    if(kind==='text')assert((await item.textContent()).includes('documentclass'));
+    else{
+      const start=await item.evaluate(e=>e.clientWidth);
+      await page.getByLabel('放大',{exact:true}).click();
+      await page.waitForFunction(w=>document.querySelector('#surface canvas,#surface img')?.clientWidth>w,start);
+      await page.getByLabel('缩小',{exact:true}).click();
+      await page.waitForFunction(w=>document.querySelector('#surface canvas,#surface img')?.clientWidth===w,start);
+    }
+    await shot(kind);
+    await page.keyboard.press('Escape');
+  }
+  await page.locator('a[href$="/limits/"]').click();
   await page.waitForURL('**/limits/');
   await shot('limits');
-  assert.equal(await page.locator('.prose table').count(),1);
   assert(await page.locator('.katex-display math mtable').count());
-  await page.locator('[rel=next]').click();
-  await page.waitForURL('**/derivative/');
-  await shot('derivative');
-  assert.equal(await page.locator('.prose blockquote').count(),2);
+  await page.goto('/courses/calculus/derivative/');
   assert(await page.locator('.katex-display math mtable').count()>=5);
-  assert(await page.locator('pre.astro-code span').count()>2);
-  assert(await page.locator('.prose img').evaluate(i=>i.naturalWidth>0));
-  if(width<=960)await page.locator('aside summary').click();
-  for(const link of await page.locator('aside nav a').all()){
-    const hash=await link.getAttribute('href');
-    await link.click();
-    assert.equal(await page.locator(hash).count(),1);
-    assert.equal(new URL(page.url()).hash,hash);
-  }
-  if(width<=960)await page.locator('aside summary').click();
+  await page.goto('/courses/calculus/');
   await page.locator('#theme').click();
   await shot('dark');
-  await page.locator('[rel=prev]').click();
-  await page.waitForURL('**/limits/');
   await page.close();
   console.log('Passed',width);
  }

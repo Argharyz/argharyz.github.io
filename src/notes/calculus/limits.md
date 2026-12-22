@@ -1,8 +1,7 @@
 ---
 public: true
 title: A missing point
-chapter: 1
-order: 1
+filename: 极限与连续性.md
 updated: "2026-12-22"
 ---
 

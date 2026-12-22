@@ -10,9 +10,9 @@ const {note:n}=Astro.props;
 const siblings=await notesFor(n.course.slug);
 const index=siblings.findIndex(x=>x.name===n.name);
 const prev=siblings[index-1],next=siblings[index+1];
-const {Content,headings}=await render(n.entry);
+const {Content}=await render(n.entry);
 ---
-<Course course={n.course} title={n.entry.data.title} updated={n.entry.data.updated} toc={headings.filter(h=>h.depth===2||h.depth===3)}>
+<Course course={n.course} title={n.entry.data.title} updated={n.entry.data.updated} raw={n.raw} filename={n.filename}>
   <div class="prose"><Content/></div>
   <nav class="pager" aria-label="Reading sequence">
     {prev && <a rel="prev" href={prev.href}>← {prev.entry.data.title}</a>}

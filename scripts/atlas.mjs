@@ -52,7 +52,7 @@ try{
      assert.equal(subject,key);
      await page.locator('.catalogue a[href="'+path+'"]').click();
      assert.equal(await page.locator('h1').textContent(),title);
-     assert(await page.locator('.chapter li').count()>0);
+     assert.equal(await page.locator('.file-tabs button').count(),4);
      visited.add(path);
      await page.goBack();
      await page.waitForFunction(k=>document.querySelector('select').value===k,key);
