@@ -303,5 +303,22 @@
     ],
     "purpose": "讲义",
     "date": "2026-12-22"
+  },
+  {
+    "id": "6ab5286c-adb9-4053-bd17-1711e16a9eb1",
+    "course": "problem-solving",
+    "base": "",
+    "original": "(UD)2011_Reading,_Writing,_and_Proving_-_A_Closer_Look_at_Mathematics.pdf",
+    "raw": "/uploads/743a8d50-e2b1-4116-8f02-84d6e969a9e5.pdf",
+    "uploaded": "2026-12-22T11:00:59.237Z",
+    "bytes": 7845462,
+    "modified": "2026-12-22T11:00:59.237Z",
+    "name": "(UD)2011_Reading,_Writing,_and_Proving_-_A_Closer_Look_at_Mathematics.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "讲义",
+    "date": "2026-12-22"
   }
 ]
