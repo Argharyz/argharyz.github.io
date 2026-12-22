@@ -235,5 +235,22 @@
     ],
     "purpose": "讲义",
     "date": "2026-12-22"
+  },
+  {
+    "id": "09c667f3-2452-4a37-90ff-c6aa58f0f901",
+    "course": "problem-solving",
+    "base": "",
+    "original": "(DH)Algorithmics-the_Spirit_of_Computing,_3rd_by_David_Harel.pdf",
+    "raw": "/uploads/a713b667-5a2e-4fa4-b9ff-341c028805bf.pdf",
+    "uploaded": "2026-12-22T11:00:28.052Z",
+    "bytes": 9738782,
+    "modified": "2026-12-22T11:00:28.052Z",
+    "name": "(DH)Algorithmics-the_Spirit_of_Computing,_3rd_by_David_Harel.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "讲义",
+    "date": "2026-12-22"
   }
 ]
