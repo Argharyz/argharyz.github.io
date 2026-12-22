@@ -67,13 +67,16 @@ async function show(button:HTMLButtonElement){
   message('正在打开…');
   dialog.showModal();
   try{
-    if(kind==='text'){
+    if(kind==='text'||kind==='markdown'){
       controller=new AbortController();
       const response=await fetch(link.href,{signal:controller.signal});
       if(!response.ok)throw Error();
       const pre=document.createElement('pre');
       pre.textContent=await response.text();
-      if(session===current)surface.replaceChildren(pre);
+      if(kind==='markdown'){
+        const {renderNote}=await import('./renderNote');
+        if(session===current)surface.replaceChildren(renderNote(pre.textContent));
+      }else if(session===current)surface.replaceChildren(pre);
       return;
     }
     if(kind==='image'){

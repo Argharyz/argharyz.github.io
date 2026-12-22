@@ -1,0 +1,83 @@
+[
+  {
+    "id": "limits",
+    "course": "calculus",
+    "original": "limits.md",
+    "raw": "/originals/calculus/limits.md",
+    "name": "极限与连续性.md",
+    "purpose": "笔记",
+    "tags": [
+      "极限",
+      "连续性"
+    ],
+    "description": "通过缺失点理解连续性与极限的定义",
+    "date": "2026-12-22",
+    "uploaded": "2026-12-22T13:21:49+08:00",
+    "base": "/originals/calculus/limits.md"
+  },
+  {
+    "id": "derivative",
+    "course": "calculus",
+    "original": "derivative.mdx",
+    "raw": "/originals/calculus/derivative.mdx",
+    "name": "从割线到切线.mdx",
+    "purpose": "笔记",
+    "tags": [
+      "导数",
+      "切线"
+    ],
+    "description": "从平均变化率推导瞬时速度",
+    "date": "2026-12-22",
+    "uploaded": "2026-12-22T13:21:49+08:00",
+    "base": "/originals/calculus/derivative.mdx"
+  },
+  {
+    "id": "worksheet",
+    "course": "calculus",
+    "original": "tangent.pdf",
+    "raw": "/materials/tangent.pdf",
+    "name": "切线与瞬时速度练习.pdf",
+    "purpose": "习题",
+    "tags": [
+      "导数",
+      "切线",
+      "练习"
+    ],
+    "description": "含答案的瞬时速度练习单",
+    "date": "2026-12-22",
+    "uploaded": "2026-12-22T13:21:49+08:00",
+    "base": "/materials/tangent.pdf"
+  },
+  {
+    "id": "source",
+    "course": "calculus",
+    "original": "tangent.tex",
+    "raw": "/materials/tangent.tex",
+    "name": "切线与瞬时速度练习.tex",
+    "purpose": "其他",
+    "tags": [
+      "切线",
+      "LaTeX"
+    ],
+    "description": "练习单排版源文件",
+    "date": "2026-12-22",
+    "uploaded": "2026-12-22T13:21:49+08:00",
+    "base": "/materials/tangent.tex"
+  },
+  {
+    "id": "diagram",
+    "course": "calculus",
+    "original": "tangent.svg",
+    "raw": "/figures/tangent.svg",
+    "name": "抛物线与切线.svg",
+    "purpose": "其他",
+    "tags": [
+      "切线",
+      "图示"
+    ],
+    "description": "二次函数的切线示意图",
+    "date": "2026-12-22",
+    "uploaded": "2026-12-22T13:21:49+08:00",
+    "base": "/figures/tangent.svg"
+  }
+]

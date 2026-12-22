@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {change,limit} from '../worker/core.mjs';
+import records from '../src/data/materials.json' with {type:'json'};
+const form=new FormData();
+for(const [k,v] of Object.entries({course:'calculus',action:'create',name:'练习.txt',purpose:'习题',date:'2026-01-20',tags:'A, B',public:'yes'}))form.set(k,v);
+form.set('file',new File(['text'],'test.txt'));
+const created=await change(records,form);
+assert.equal(created.additions.length,2);
+const row=created.list.at(-1);
+assert.equal(row.bytes,4);
+assert.deepEqual(row.tags,['A','B']);
+form.set('id',row.id);form.set('action','update');form.delete('file');
+form.set('name','样例.txt');form.set('tags','B,C');form.set('description','测试');form.set('purpose','讲义');
+const edited=await change(created.list,form);
+assert.equal(edited.list.at(-1).description,'测试');
+assert.deepEqual(edited.list.at(-1).tags,['B','C']);
+form.set('file',new File(['updated'],'test.txt'));
+const replaced=await change(edited.list,form);
+assert.deepEqual(replaced.deletions,['static'+row.raw]);
+assert.equal(new TextDecoder().decode(replaced.additions[0].bytes),'updated');
+for(const file of [new File(['bad'],'x.pdf'),new File(['code'],'x.html'),new File([new Uint8Array(limit+1)],'big.txt')]){
+  form.set('file',file);form.set('name',file.name);
+  await assert.rejects(change(edited.list,form));
+}
+form.set('action','delete');
+await assert.rejects(change(replaced.list,form));
+form.set('confirm','样例.txt');
+const removed=await change(replaced.list,form);
+assert(removed.list.at(-1).deleted);
+assert.equal(removed.deletions.length,1);
+assert(!replaced.list.at(-1).deleted);
+assert.equal(records.length,created.list.length-1);
+console.log('Create, metadata, replacement, source edits, file restrictions and confirmed deletion passed');

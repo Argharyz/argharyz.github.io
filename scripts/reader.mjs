@@ -21,6 +21,24 @@ try{
   await page.goto('/courses/calculus/');
   await shot('course');
   const rows=page.locator('.file-list li:visible');
+  const search=page.locator('#lookup input[type=search]');
+  for(const [word,count] of [['tangent.pdf',1],['极限',1],['平均变化率',1],['笔记',2],['LaTeX',1]]){
+    await search.fill(word);assert.equal(await rows.count(),count,word);
+  }
+  await search.fill('');
+  await page.locator('#lookup button').first().click();
+  const pick=(key,value)=>page.selectOption('#criteria [name='+key+']',value);
+  await pick('year','2026');await pick('month','12');await pick('type','PDF');await pick('purpose','习题');
+  assert.equal(await rows.count(),1);
+  await page.fill('[name=from]','2026-12-23');assert.equal(await rows.count(),0);
+  await page.click('#clear-files');
+  await page.check('[value="导数"]');await page.check('[value="练习"]');
+  assert.equal(await rows.count(),1);
+  await pick('mode','or');assert.equal(await rows.count(),2);
+  await page.evaluate(()=>scrollTo(0,0));
+  await page.waitForTimeout(320);
+  await shot('search');await page.click('#clear-files');
+  await page.locator('#lookup button').first().click();
   const tabs=page.locator('.file-tabs button');
   for(const [index,count] of [[1,2],[2,1],[3,2],[0,5]]){
     await tabs.nth(index).click();
@@ -29,6 +47,11 @@ try{
   const names=()=>rows.locator('strong').allTextContents();
   await page.selectOption('#order','az');
   const sorted=await names();
+  for(const mode of ['size-desc','upload-desc']){
+    await page.selectOption('#order',mode);
+    const values=await rows.evaluateAll((items,m)=>items.map(r=>m==='size-desc'?Number(r.dataset.bytes):Date.parse(r.dataset.uploaded)),mode);
+    assert.deepEqual(values,[...values].sort((a,b)=>b-a));
+  }
   await page.selectOption('#order','za');
   assert.deepEqual(await names(),sorted.reverse());
   // Use a temporary older date because all launch samples share one date.

@@ -54,3 +54,5 @@
 .archive-files [hidden]{display:none!important}
 .file-mast p{margin-top:1rem}
 @media(max-width:520px){.file-tabs button{letter-spacing:0;font-size:clamp(.72rem,3.3vw,.9rem)}.file-mast{align-items:flex-start}.file-mast .seal{margin-top:2rem}}
+#surface .prose{max-width:74ch;margin:auto;padding:1.5rem;overflow-wrap:anywhere}#surface .prose p{text-align:left;margin:1rem 0}
+.archive-files a.upload{display:flex;align-items:center;cursor:pointer}

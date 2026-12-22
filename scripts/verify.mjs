@@ -19,6 +19,10 @@ for(const course of await readdir('src/notes')){
     }
   }
 }
+for(const record of JSON.parse(await readFile('src/data/materials.json','utf8'))){
+  if(!record.deleted && /^\/uploads\/[a-f0-9-]{36}\.(pdf|png|jpg|jpeg|webp|gif|txt|tex|md|mdx|docx|pptx|zip)$/.test(record.raw))
+    materials.add(record.raw.slice(1));
+}
 const files = new Set();
 async function inspect(rel = '') {
   for (const entry of await readdir('dist/' + rel, {withFileTypes:true})) {

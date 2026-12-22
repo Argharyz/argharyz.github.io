@@ -1,0 +1,96 @@
+---
+interface Props {tags:string[];years:string[];types:string[]}
+const {tags,years,types}=Astro.props;
+---
+<div id="lookup">
+  <div class="query">
+    <input type="search" aria-label="搜索资料" placeholder="搜索文件名、简介、用途或标签"/>
+    <button aria-expanded="false" aria-controls="criteria">筛选 ＋</button>
+    <button id="clear-files">清空</button>
+    <output aria-live="polite"></output>
+  </div>
+  <div id="criteria" hidden>
+    {Object.entries({year:['年份',...years],month:['月份',...Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0'))],type:['类型','图片',...new Set(['PDF','MD','MDX','TEX','DOCX','PPTX','TXT','ZIP',...types])],purpose:['用途','笔记','习题','讲义','教材','试卷','参考答案','其他']}).map(([key,[label,...options]])=>
+      <label>{label}<select name={key}><option value="">全部</option>{options.map(o=><option>{o}</option>)}</select></label>)}
+    <label>资料起始日<input type="date" name="from"/></label>
+    <label>资料截止日<input type="date" name="until"/></label>
+    {tags.length>0 && <div class="tagline"><select aria-label="标签模式" name="mode"><option value="and">全部匹配 AND</option><option value="or">任一匹配 OR</option></select>
+      {tags.map(t=><label><input type="checkbox" value={t}/>{t}</label>)}</div>}
+  </div>
+</div>
+<script>
+ const lookup=document.querySelector<HTMLElement>('#lookup')!;
+ const panel=document.querySelector<HTMLElement>('#criteria')!;
+ const toggle=lookup.querySelector('button')!;
+ toggle.onclick=()=>{
+   panel.hidden=!panel.hidden;
+   toggle.setAttribute('aria-expanded',String(!panel.hidden));
+   toggle.textContent=panel.hidden?'筛选 ＋':'筛选 −';
+ };
+ const tabs=document.querySelectorAll<HTMLButtonElement>('.file-tabs button');
+ const list=document.querySelector('.file-list')!;
+ const rows=[...list.querySelectorAll('li')];
+ const order=document.querySelector<HTMLSelectElement>('#order')!;
+ const collator=new Intl.Collator('zh-CN',{numeric:true});
+ const byName=(row:HTMLElement)=>row.querySelector('strong')!.textContent!;
+ const byDate=(row:HTMLElement)=>row.querySelector('time')!.dateTime;
+ const value=(name:string)=>lookup.querySelector<HTMLInputElement>('[name="'+name+'"]')?.value||'';
+ let category='';
+ function apply(){
+   const words=lookup.querySelector('input')!.value.trim().toLowerCase().split(/\s+/);
+   const tags=[...lookup.querySelectorAll<HTMLInputElement>(':checked[type=checkbox]')].map(i=>i.value);
+   const [year,month,from,until,type,purpose,mode]=['year','month','from','until','type','purpose','mode'].map(value);
+   let n=0;
+   for(const row of rows){
+     const d=row.dataset,date=byDate(row),labels:string[]=JSON.parse(d.tags!);
+     // A future full-text index can extend this searchable string by file ID.
+     const haystack=[byName(row),d.original,d.description,d.purpose,...labels].join(' ').toLowerCase();
+     row.hidden=!!((category&&d.category!==category)||!words.every(w=>haystack.includes(w))||
+       (year&&!date.startsWith(year))||(month&&date.slice(5,7)!==month)||(from&&date<from)||(until&&date>until)||
+       (type&&(type==='图片'?d.kind!=='image':d.type!==type))||(purpose&&d.purpose!==purpose)||
+       (tags.length&&!tags[mode==='or'?'some':'every'](t=>labels.includes(t))));
+     if(!row.hidden)n++;
+   }
+   lookup.querySelector('output')!.value=n+' / '+rows.length+' 份';
+   document.querySelector<HTMLElement>('.empty')!.hidden=n>0;
+ }
+ function sort(){
+   const mode=order.value;
+   rows.sort((a,b)=>{
+     const name=collator.compare(byName(a),byName(b));
+     if(mode==='az'||mode==='za')return mode==='az'?name:-name;
+     const diff=mode.startsWith('size')?Number(a.dataset.bytes)-Number(b.dataset.bytes):
+       mode.startsWith('upload')?Date.parse(a.dataset.uploaded!)-Date.parse(b.dataset.uploaded!):byDate(a).localeCompare(byDate(b));
+     return diff*(['recent','size-desc','upload-desc'].includes(mode)?-1:1)||name;
+   });
+   list.append(...rows);
+ }
+ tabs.forEach((tab,i)=>tab.onclick=()=>{
+   tabs.forEach(t=>t.setAttribute('aria-pressed',String(tab===t)));
+   category=i?tab.dataset.filter!:'';
+   apply();
+ });
+ lookup.querySelector<HTMLButtonElement>('#clear-files')!.onclick=()=>{
+   lookup.querySelectorAll('input').forEach(i=>{if(i.type==='checkbox')i.checked=false;else i.value=''});
+   lookup.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+   order.selectedIndex=0;tabs[0].click();sort();
+ };
+ lookup.oninput=apply;order.onchange=sort;sort();apply();
+</script>
+<style>
+ #lookup{font-size:.86rem;border-block:1px solid var(--line);margin-top:1rem}
+ .query,.tagline{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+ .query{padding:.45rem 0}
+ .query input{min-width:160px;height:42px}
+ input:focus-visible{outline:2px solid var(--gold)}
+ button{color:var(--accent)}
+ output{color:var(--muted)}
+ #criteria{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));padding:1rem 0}
+ label{display:grid;gap:.4rem;color:var(--muted)}
+ input[type=date],select{background:var(--base);font:inherit;border:1px solid var(--line);padding:.45rem;color:var(--ink);width:100%;min-width:0}
+ .tagline{grid-column:1/-1}
+ .tagline label{display:flex;align-items:center}
+ .tagline select{width:auto}
+ input{accent-color:var(--accent)}
+ @media(max-width:620px){.query{gap:.3rem 1rem}.query input{flex-basis:100%}.query output{margin-left:auto}#criteria{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
