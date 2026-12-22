@@ -269,5 +269,22 @@
     ],
     "purpose": "讲义",
     "date": "2026-12-22"
+  },
+  {
+    "id": "b2764b88-2018-4367-90ee-a9688e0da249",
+    "course": "problem-solving",
+    "base": "",
+    "original": "(MM)Logic+in+Computer+Science+modelling+and+reasoning+about+systems.pdf",
+    "raw": "/uploads/49351a18-bcca-44c3-970d-acb09afc6e5c.pdf",
+    "uploaded": "2026-12-22T11:00:46.759Z",
+    "bytes": 2235388,
+    "modified": "2026-12-22T11:00:46.759Z",
+    "name": "(MM)Logic+in+Computer+Science+modelling+and+reasoning+about+systems.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "讲义",
+    "date": "2026-12-22"
   }
 ]
