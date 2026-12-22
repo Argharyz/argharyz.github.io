@@ -252,5 +252,22 @@
     ],
     "purpose": "讲义",
     "date": "2026-12-22"
+  },
+  {
+    "id": "ad250f31-bd90-4a44-a7d3-23155d9964b2",
+    "course": "problem-solving",
+    "base": "",
+    "original": "(ES)Mathematics_A_Discrete_Introduction_(Edward_Scheinerman).pdf",
+    "raw": "/uploads/be3cd6a8-45a5-47c1-bcb8-b46aecf9b762.pdf",
+    "uploaded": "2026-12-22T11:00:36.802Z",
+    "bytes": 16374312,
+    "modified": "2026-12-22T11:00:36.802Z",
+    "name": "(ES)Mathematics_A_Discrete_Introduction_(Edward_Scheinerman).pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "讲义",
+    "date": "2026-12-22"
   }
 ]
