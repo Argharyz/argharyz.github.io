@@ -21,6 +21,7 @@ function showProgress(message,state,done=0){
   progress.dataset.state=state;
   progress.style.setProperty('--done',String(done));
   progress.textContent=message;
+  if(state==='working'||(state==='batch'&&done===0))editor.scrollTop=0;
 }
 function resetQueue(){
   pending=[];
@@ -156,6 +157,7 @@ async function uploadQueue(){
   try{
     for(const entry of [...pending]){
       const {file,controls,row}=entry;
+      $('#info').textContent='已上传 '+(total-pending.length)+' 份 · 共 '+total+' 份';
       showProgress('正在上传 '+(lines.length+1)+' / '+total+' · '+file.name,'batch',lines.length/total);
       const args=new FormData();
       for(const key of keys)args.set(key,controls[key].value);

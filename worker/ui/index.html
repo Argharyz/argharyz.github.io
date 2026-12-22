@@ -35,7 +35,7 @@ input[type=checkbox]{cursor:pointer}
 th{font-weight:400;color:#91671f}td button{border:0;padding:.35rem;color:#855e20}
 input[type=checkbox]{accent-color:#93651b;min-height:18px;width:18px;vertical-align:middle}
 tbody tr:has(:checked){background-color:var(--press)}
-dialog{color:inherit;background:var(--base);border:1px solid var(--gold);width:min(92vw,680px);padding:clamp(.9rem,3vw,1.5rem);box-sizing:border-box;overscroll-behavior:contain;max-height:92dvh}
+dialog{--inset:clamp(.9rem,3vw,1.5rem);color:inherit;background:var(--base);border:1px solid var(--gold);width:min(92vw,680px);padding:var(--inset);box-sizing:border-box;overscroll-behavior:contain;max-height:92dvh}
 body:has(dialog[open]){overflow:hidden}
 dialog :is(input,select,textarea){min-width:0;max-width:100%}
 dialog :is(label,small){overflow-wrap:anywhere}
@@ -45,7 +45,8 @@ dialog::backdrop{background:#102d5455}
 #queue .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.6rem;margin:.6rem 0}
 #queue label{margin:0;min-width:0}
 #queue [data-custom]{color:#91671f}
-#progress:not(:empty){display:block;position:sticky;top:0;z-index:1;padding:.65rem 0;background:var(--base);overflow-wrap:anywhere}
+#progress:not(:empty){display:block;padding:.8rem var(--inset);margin-inline:calc(-1 * var(--inset));background:var(--base);overflow-wrap:anywhere}
+#progress:is([data-state=working],[data-state=batch]){position:sticky;top:calc(-1 * var(--inset));z-index:1;border-bottom:1px solid var(--line)}
 #progress::after{content:'';display:block;margin-top:.5rem;height:2px;background:var(--gold);transform-origin:left;transform:scaleX(var(--done,0));transition:transform var(--reveal)}
 #progress[data-state=working]::after{animation:pending 1.3s ease-in-out infinite alternate;transform:scaleX(1)}
 @keyframes pending{from{opacity:.25}to{opacity:1}}
