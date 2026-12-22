@@ -201,5 +201,22 @@
     ],
     "purpose": "参考答案",
     "date": "2026-12-22"
+  },
+  {
+    "id": "f097aaa8-70d9-48de-bf7d-c8e67d144a3e",
+    "course": "linear-algebra",
+    "base": "",
+    "original": "线代期末.pdf",
+    "raw": "/uploads/cf0af6b2-812b-4e6c-9e6c-e27bfca7b6cc.pdf",
+    "uploaded": "2026-12-22T10:52:34.907Z",
+    "bytes": 1437560,
+    "modified": "2026-12-22T10:52:34.907Z",
+    "name": "线代期末.pdf",
+    "description": "",
+    "tags": [
+      "线性代数"
+    ],
+    "purpose": "试卷",
+    "date": "2026-12-22"
   }
 ]
