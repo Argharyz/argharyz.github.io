@@ -179,5 +179,22 @@
     ],
     "purpose": "其他",
     "date": "2026-12-22"
+  },
+  {
+    "id": "e7a26e21-eaca-4d47-83f0-8d8b9e182cfe",
+    "course": "calculus",
+    "base": "",
+    "original": "微积分期末模拟卷A解析.tex",
+    "raw": "/uploads/6c2e6324-40fc-46ae-808d-f3ce27934a97.tex",
+    "uploaded": "2026-12-22T07:55:53.193Z",
+    "bytes": 8478,
+    "modified": "2026-12-22T07:55:53.193Z",
+    "name": "微积分期末模拟卷A解析.tex",
+    "description": "",
+    "tags": [
+      "微积分"
+    ],
+    "purpose": "其他",
+    "date": "2026-12-22"
   }
 ]

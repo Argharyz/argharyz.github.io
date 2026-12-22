@@ -1,0 +1,185 @@
+% !TeX program = xelatex
+\documentclass[UTF8,11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=22mm,top=23mm,bottom=23mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,tikz,fancyhdr}
+\definecolor{ink}{HTML}{174D60}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\color{ink}\sffamily CALCULUS I \quad 微积分 I}\rhead{\color{ink}\kind}
+\cfoot{\small\thepage}
+\setlength{\parindent}{0pt}
+\linespread{1.18}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\sct}[2]{\par\medskip{\large\bfseries\color{ink}#1}\hfill{\small #2}\par\smallskip}
+\newcommand{\q}[1]{\par\medskip\textbf{\color{ink}#1}\quad}
+\newcommand{\blank}{\underline{\hspace{25mm}}}
+\newcommand{\pts}[1]{\par{\small\color{ink}评分\quad #1}\par}
+\newcommand{\kind}{模拟卷 A \quad 参考解答与评分建议}
+\begin{document}
+\sct{一、填空题}{每题 5 分，共 30 分}
+\q{1.} $\boxed{a=\pm2}$。固定 $a$，在零点附近 $1+ax>0$，且
+\[
+ (1+ax)^{1/x}=e^{a-a^2x/2+O(x^2)}
+ =e^a\left(1-\tfrac12a^2x+O(x^2)\right).
+\]
+故 $-a^2/2=-2$。两个符号都满足条件。
+\vfill
+\q{2.} $\boxed{0}$。由 $\ln(1+x^2)=x^2-x^4/2+x^6/3+O(x^8)$，得
+\[
+ f^{(6)}(0)=6!\left(\frac{2^4}{4!}-\frac12\frac{2^2}{2!}+\frac13\right)=0.
+\]
+三项恰好抵消。若只代入等价无穷小 $x^2$，会漏掉后两项。
+\vfill
+\q{3.} $\boxed{\arctan(1/2)}$。提取 $1/n$，余下因子为连续函数在 $k/n$ 处的值。故极限为
+\[
+ \int_0^1\frac{\dd t}{1+2t+2t^2}
+ =\int_1^3\frac{\dd u}{1+u^2}
+ =\arctan 3-\frac{\pi}{4}=\arctan\frac12,\qquad u=2t+1.
+\]
+\vfill
+\q{4.} $\boxed{e^{\arctan(\sin x)}+C}$。令 $u=\arctan(\sin x)$，则 $\dd u=\dfrac{\cos x}{1+\sin^2 x}\dd x$。
+\vfill
+\q{5.} $\boxed{11\pi/30}$。交点横坐标为 $0,1$。在 $[0,1]$ 上，较低的曲线离旋转轴更远。
+\[
+ V=\pi\int_0^1\left[(1-x^2)^2-(1-\sqrt x)^2\right]\dd x
+ =\pi\left(1-\frac23+\frac15-1+\frac43-\frac12\right).
+\]
+\vfill
+\q{6.} $\boxed{1/4}$。令 $u=1+x$，先在有限区间上分部积分，再取极限。
+\[
+ \lim_{R\to\infty}\left(\left.-\frac{\ln u}{2u^2}\right|_1^R+
+ \frac12\int_1^R u^{-3}\dd u\right)=\frac14 .
+\]
+\vfill
+\sct{二、计算与求解}{每题 8 分，共 40 分}
+\q{1.} 分子展开为 $\left(a-\tfrac12\right)x^2+\left(b+\tfrac12\right)x^3+O(x^4)$。
+若 $a\ne 1/2$，则首项除以 $|x|^3$ 后无界。取 $a=1/2$ 时，右极限为 $b+1/2$，左极限为 $-(b+1/2)$。两者相等恰好要求 $b=-1/2$，此时余项除以 $|x|^3$ 趋于零。
+\[
+ \boxed{a=1/2,\quad b=-1/2,\quad \text{极限为 }0}
+\]
+\pts{展开 3 分，消去二次项 1 分，比较左右极限 3 分，极限值 1 分。}
+\newpage
+\sct{二、计算与求解（续）}{共 32 分}
+\q{2.} 取 $u=\arctan x$，$\dd v=x(1+x^2)^{-2}\dd x$，则 $v=-1/[2(1+x^2)]$。分部积分得
+\[
+ I=-\frac{\arctan x}{2(1+x^2)}+\frac12\int\frac{\dd x}{(1+x^2)^2}.
+\]
+利用 $\left(\dfrac{x}{1+x^2}\right)'=\dfrac{1-x^2}{(1+x^2)^2}$，把分子 $1$ 写成 $\tfrac12(1-x^2)+\tfrac12(1+x^2)$，得
+\[
+ \boxed{I=\frac{x+(x^2-1)\arctan x}{4(1+x^2)}+C}.
+\]
+\pts{分部积分 3 分，计算剩余积分 3 分，合并并写出常数 2 分。}
+\vfill
+\q{3.} 换元 $x\mapsto\pi/2-x$，分母不变。两式相加得
+\[
+ 2I=\frac{\pi}{2}\int_0^{\pi/2}\frac{\dd x}{2+\sin 2x}.
+\]
+令 $t=\tan x$，当 $x\to(\pi/2)^-$ 时 $t\to+\infty$。于是
+\[
+ I=\frac{\pi}{8}\int_0^\infty\frac{\dd t}{t^2+t+1}
+ =\frac{\pi}{4\sqrt3}\left[\arctan\frac{2t+1}{\sqrt3}\right]_0^\infty
+ =\boxed{\frac{\pi^2}{12\sqrt3}}.
+\]
+\pts{对称换元并相加 3 分，正切换元与上下限 3 分，求值 2 分。}
+\vfill
+\q{4.} 沿隐函数连续求导两次，得
+\begin{align*}
+ e^{x+y}(1+y')+y+xy'&=0,\\
+ e^{x+y}\big[(1+y')^2+y''\big]+2y'+xy''&=0.
+\end{align*}
+依次代入 $x=0$，得 $\boxed{y'(0)=-1,\ y''(0)=2}$。故 $g'(0)=0$，$g''(0)=2>0$，$g$ 在原点取得严格极小值 $0$。
+\pts{一阶导数 2 分，二阶求导与代入 4 分，极值判定 2 分。}
+\vfill
+\q{5.} 记 $\mathbf d=(2,-1,2)$，$\mathbf n=(1,2,2)$。所求平面的法向量可取
+$\mathbf d\times\mathbf n=(-6,-2,5)$。代入 $(1,0,1)$ 得平面方程
+\[
+ \boxed{6x+2y-5z=1}.
+\]
+此平面含投影方向 $\mathbf n$，且 $L$ 不垂直于 $\Pi$，故投影直线即两平面的交线。
+\[
+ \boxed{\begin{cases}6x+2y-5z=1,\\x+2y+2z=6.\end{cases}}
+ \qquad
+ \boxed{\sin\theta=\frac{|\mathbf d\cdot\mathbf n|}{|\mathbf d|\,|\mathbf n|}=\frac49}.
+\]
+\pts{平面 3 分，投影直线 3 分，线面角 2 分。}
+\newpage
+\sct{三、积分极限}{共 10 分}
+记 $w_n(x)=(x-1)^2e^{n[1-(x-1)^2]}$。关键是同时控制指数和前面的因子。
+\q{1.} 在 $[0,2]$ 上，$2x-x^2\le1$，故
+\[
+ 0<A_n\le e^n\int_0^2(x-1)^2\dd x=\frac23e^n.
+\]
+固定 $0<r<1$。把积分限制在 $[1-r,1+r]$ 上，指数中的 $1-(x-1)^2$ 至少为 $1-r^2$。保留因子 $(x-1)^2$ 并直接积分，得
+\[
+ A_n\ge e^{n(1-r^2)}\int_{1-r}^{1+r}(x-1)^2\dd x
+ =\frac{2r^3}{3}e^{n(1-r^2)} .
+\]
+开 $n$ 次方，先让 $n\to\infty$，再令 $r\downarrow0$。上下界趋于同一个值，故
+$\boxed{\lim_{n\to\infty}\sqrt[n]{A_n}=e}$。
+\pts{上界 1 分，局部下界及正系数 3 分，极限顺序与结论 2 分。}
+\vfill
+\q{2.} 设 $M=\max_{[0,2]}|f|$。任给 $\varepsilon>0$，由连续性可取 $0<\delta<1$，使得 $|x-1|<\delta$ 时 $|f(x)-f(1)|<\varepsilon$。将差写成一个积分，再分成内外两段估计。
+\[
+ \left|\frac{\int_0^2f(x)w_n(x)\dd x}{A_n}-f(1)\right|
+ \le\varepsilon+2M\frac{\int_{\{x\in[0,2]:\,|x-1|\ge\delta\}}w_n(x)\dd x}{A_n}.
+\]
+外侧积分至多为 $\frac23e^{n(1-\delta^2)}$。对分母用第 1 问的下界，取 $r=\delta/2$，上式至多为
+\[
+ \varepsilon+\frac{16M}{\delta^3}e^{-3n\delta^2/4}.
+\]
+第二项趋于零，由 $\varepsilon$ 的任意性，所求极限为 $\boxed{f(1)}$。
+\pts{连续性与分区 2 分，证明外侧占比趋于零 2 分。}
+\vfill
+\sct{四、证明题}{共 6 分}
+先配出端点的系数。分部积分后用柯西不等式，得
+\begin{align*}
+ \left(\int_0^1f(x)\dd x-\frac{f(0)+f(1)}2\right)^2
+ &=\left(\int_0^1(\tfrac12-x)f'(x)\dd x\right)^2\\
+ &\le\int_0^1(\tfrac12-x)^2\dd x\int_0^1[f'(x)]^2\dd x
+ =\frac1{12}\int_0^1[f'(x)]^2\dd x .
+\end{align*}
+取 $f(x)=x-x^2$，则 $f'(x)=2(\tfrac12-x)$，等号成立且导数平方积分为正。因此任何更小的常数都不成立，$\boxed{C_{\min}=1/12}$。
+\pts{分部积分 2 分，柯西不等式与常数 2 分，证明最优性 2 分。}
+\newpage
+\sct{五、函数分析与作图}{共 14 分}
+\q{1. 定义域与单调性}\quad 定义域为 $(-\infty,1)\cup(1,+\infty)$。求导得
+\[
+ y'=\frac{x^2(x-3)}{(x-1)^3},\qquad y''=\frac{6x}{(x-1)^4}.
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{c|ccccccc}
+$x$ & $(-\infty,0)$ & $0$ & $(0,1)$ & $1$ & $(1,3)$ & $3$ & $(3,+\infty)$\\\hline
+$y'$ & $+$ & $0$ & $+$ & 无定义 & $-$ & $0$ & $+$\\
+$y''$ & $-$ & $0$ & $+$ & 无定义 & $+$ & $+$ & $+$\\
+$y$ & $\nearrow$ & $0$ & $\nearrow$ & 无定义 & $\searrow$ & $27/4$ & $\nearrow$
+\end{tabular}
+\end{center}
+在 $(-\infty,1)$ 上，$y'$ 除 $x=0$ 外恒正，所以函数在整个区间上严格递增。另一个递增区间为 $[3,+\infty)$，递减区间为 $(1,3]$。在 $x=3$ 处有极小值 $27/4$，无极大值。
+\vfill
+\q{2. 凹凸与拐点}\quad 在 $(-\infty,0)$ 上，$y''<0$，曲线向下弯曲。在 $(0,1)$ 和 $(1,+\infty)$ 上，$y''>0$，曲线向上弯曲。唯一拐点为 $(0,0)$，其切线为 $y=0$。
+\vfill
+\q{3. 渐近线与交点}\quad 当 $x\to1^-$ 或 $x\to1^+$ 时，$y\to+\infty$，故竖直渐近线为 $x=1$。由
+\[
+ y=x+2+\frac{3x-2}{(x-1)^2}
+\]
+知 $x\to\pm\infty$ 时斜渐近线均为 $y=x+2$，交点为 $(2/3,8/3)$。无水平渐近线。
+\vfill
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=.55cm,>=stealth]
+\draw[->] (-5.4,0)--(7.6,0) node[right]{$x$};
+\draw[->] (0,-4.2)--(0,12) node[above]{$y$};
+\draw[dashed,gray] (1,-4)--(1,11.7) node[above,black]{$x=1$};
+\draw[dashed,gray] (-5,-3)--(7,9) node[right,black]{$y=x+2$};
+\begin{scope}
+\clip (-5.2,-4) rectangle (7.2,11.6);
+\foreach \a/\b in {-5.2/0.85,1.35/7.2}{
+\draw[very thick,ink,domain=\a:\b,samples=240,variable=\t] plot ({\t},{\t*\t*\t/((\t-1)*(\t-1))});}
+\end{scope}
+\fill (0,0) circle (1.7pt) node[below left]{$O$};
+\fill (3,6.75) circle (1.7pt) node[above=5pt]{$(3,27/4)$};
+\fill (0.6667,2.6667) circle (1.7pt);
+\draw[thin] (.6667,2.6667)--(-1,4) node[left]{$(2/3,8/3)$};
+\end{tikzpicture}
+\end{center}
+\pts{定义域 1 分，导数 2 分，单调性与极值 3 分，凹凸与拐点 3 分，渐近线与交点 3 分，草图 2 分。}
+\end{document}
