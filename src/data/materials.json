@@ -320,5 +320,22 @@
     ],
     "purpose": "讲义",
     "date": "2026-12-22"
+  },
+  {
+    "id": "e289eddc-7306-401c-9fa0-617017ecddd0",
+    "course": "problem-solving",
+    "base": "",
+    "original": "具体数学：计算机科学基础第二版.pdf",
+    "raw": "/uploads/3f9c9b42-a611-4073-8af8-02f273ae1c1f.pdf",
+    "uploaded": "2026-12-22T11:01:07.709Z",
+    "bytes": 12506042,
+    "modified": "2026-12-22T11:01:07.709Z",
+    "name": "具体数学：计算机科学基础第二版.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "讲义",
+    "date": "2026-12-22"
   }
 ]
