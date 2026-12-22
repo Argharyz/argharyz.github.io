@@ -13,6 +13,8 @@ const course=field('course'),item=field('id'),upload=field('file');
 const body=document.querySelector('#body'),edit=document.querySelector('#edit'),remove=document.querySelector('#remove');
 let data,current,busy=false;
 let pending=[];
+const fileLimit=20*1024*1024;
+const fileError=file=>file.size>fileLimit?'文件过大，单文件最大 20 MB（20 MiB）':!file.size?'不能上传空文件':'';
 const queue=document.querySelector('#queue'),progress=document.querySelector('#progress');
 const submit=form.querySelector('[type=submit]');
 function resetQueue(){
@@ -48,7 +50,7 @@ function refresh(){
 }
 async function request(path,options){
   const res=await fetch(path,options);
-  const value=await res.json();
+  const value=await res.json().catch(()=>{throw Error(res.status===413?'请求过大，单文件最大 20 MB':'服务返回异常（HTTP '+res.status+'），请刷新核对提交结果')});
   if(!res.ok)throw Object.assign(Error(value.error||'访问失败'),{status:res.status});
   return value;
 }
@@ -65,12 +67,13 @@ upload.onchange=()=>{
   resetQueue();
   const file=upload.files[0];
   if(!file){select();return}
-  upload.setCustomValidity(file.size>5242880?'请选择不超过 5 MiB 的文件':'');
+  upload.setCustomValidity(fileError(file));
   field('name').value=file.name;
   document.querySelector('#info').textContent=file.name+' · '+(file.type||file.name.split('.').pop())+' · '+file.size+' B · '+today();
   body.hidden=edit.hidden=true;
   field('public').checked=false;
   if(!current&&upload.files.length>1)prepareQueue();
+  else if(fileError(file))upload.reportValidity();
 };
 const keys=['name','course','purpose','tags','date','description'];
 function prepareQueue(){
@@ -82,7 +85,7 @@ function prepareQueue(){
     const fields=document.createElement('div'),controls={};
     fields.className='fields';
     row.append(summary,fields);
-    const entry={file,row,summary,controls,state:'待上传'};
+    const entry={file,row,summary,controls,state:fileError(file)||'待上传'};
     for(const key of keys){
       const label=field(key).parentElement.cloneNode(true);
       const input=controls[key]=label.querySelector('[name]');
@@ -121,6 +124,8 @@ function describe({summary,file,controls,state}){
 }
 function refreshCount(){
   $('#info').textContent='待上传 '+pending.length+' 份';
+  const invalid=pending.filter(p=>fileError(p.file));
+  if(invalid.length)$('#info').textContent+='，其中 '+invalid.length+' 份将跳过（空文件或超过 20 MiB）';
   submit.textContent='上传并公开 '+pending.length+' 份';
   field('public').checked=false;
 }
@@ -152,7 +157,7 @@ async function uploadQueue(){
       args.set('file',file);args.set('action','create');args.set('head',head);
       args.set('public',field('public').checked?'yes':'');
       try{
-        if(!file.size||file.size>5242880)throw Object.assign(Error('文件为空或超过 5 MiB'),{status:413});
+        if(fileError(file))throw Object.assign(Error(fileError(file)),{status:413});
         const result=await request('/api',{method:'POST',body:args,headers:{'X-Archive-Action':'save'}});
         head=result.sha;saved();
         lines.push('✓ '+file.name);
@@ -198,6 +203,9 @@ async function save(action,confirmation){
   if(!upload.files.length)args.delete('file');
   if(action==='delete'){args.set('confirm',confirmation);args.delete('file')}
   else if(!body.hidden)args.set('file',new File([body.value],current.original));
+  if(args.has('file')&&fileError(args.get('file'))){
+    busy=false;alert(fileError(args.get('file')));return;
+  }
   status.textContent='正在提交…';scrollTo(0,0);
   try{
     const result=await request('/api',{method:'POST',body:args,headers:{'X-Archive-Action':'save'}});

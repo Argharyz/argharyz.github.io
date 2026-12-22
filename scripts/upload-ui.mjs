@@ -30,6 +30,15 @@ try{
     await page.click('#add');
     const files=['第一份.txt','第二份.txt','第三份.txt'].map(name=>({name,mimeType:'text/plain',buffer:Buffer.from(name)}));
     const picker=page.locator('[name=file]');
+    const chooseSize=bytes=>picker.evaluate((input,n)=>{
+      const transfer=new DataTransfer();
+      transfer.items.add(new File([new Uint8Array(n)],'size.pdf'));
+      input.files=transfer.files;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      return input.validationMessage;
+    },bytes);
+    assert.match(await chooseSize(20971521),/单文件最大 20 MB/);
+    assert.equal(await chooseSize(20971520),'');
     await picker.setInputFiles(files);
     await page.selectOption('[name=course]','linear-algebra');
     await page.selectOption('[name=purpose]','讲义');
@@ -61,6 +70,8 @@ try{
     assert.deepEqual(db.list[2].tags,['期末']);
     await page.locator('tbody button').filter({hasText:'编辑'}).first().click();
     assert.equal(await picker.evaluate(el=>el.multiple),false);
+    assert.match(await chooseSize(20971521),/单文件最大 20 MB/);
+    assert.equal(await chooseSize(20971520),'');
     await page.click('#cancel');
     await page.click('#add');
     await picker.setInputFiles([{...files[0],name:'single.txt'}]);

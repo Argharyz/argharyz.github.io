@@ -43,8 +43,10 @@ export function handler(auth,connect){
       }
       requireInput(request.method==='POST'&&request.headers.get('Origin')===url.origin&&request.headers.get('X-Archive-Action')==='save','请求来源无效',403);
       const size=Number(request.headers.get('Content-Length'));
-      requireInput(size>0&&size<=limit+65536,'请求长度无效或超限',413);
+      requireInput(size>0&&size<=limit+65536,'请求长度无效或超限，单文件最大 20 MB（20 MiB）',413);
       const form=await request.formData();
+      requireInput(form.getAll('file').length<=1,'每次请求只能上传一个文件');
+      requireInput(!(form.get('file')?.size>limit),'文件过大，单文件最大 20 MB（20 MiB）',413);
       const db=await connect(env);
       requireInput(db.head===form.get('head'),'其他人已修改资料，请刷新后重新核对',409);
       if(form.has("batch"))return await batch(db,form);

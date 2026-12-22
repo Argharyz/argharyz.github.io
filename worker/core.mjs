@@ -1,4 +1,4 @@
-export const limit=5*1024*1024;
+export const limit=20*1024*1024;
 export const courses=['calculus','linear-algebra','college-english','problem-solving','republic','suns'];
 export const purposes=['笔记','习题','讲义','教材','试卷','参考答案','其他'];
 export const formats=['pdf','png','jpg','jpeg','webp','gif','md','mdx','tex','txt','docx','pptx','zip'];
@@ -8,7 +8,7 @@ export function requireInput(ok,message='资料格式不正确',status=400){
 const extension=name=>name.split('.').pop().toLowerCase();
 function validateFile(file,bytes){
   const ext=extension(file.name);
-  requireInput(file.size>0 && file.size<=limit && formats.includes(ext),'不支持此格式或超过 5 MiB');
+  requireInput(formats.includes(ext),'不支持此文件格式');
   const header=String.fromCharCode(...bytes.subarray(0,12));
   const signatures={pdf:'%PDF-',jpg:'\xff\xd8\xff',jpeg:'\xff\xd8\xff',gif:'GIF8',png:'\x89PNG\r\n\x1a\n',docx:'PK\x03\x04',pptx:'PK\x03\x04',zip:'PK',webp:'RIFF'};
   if(signatures[ext]){
@@ -44,7 +44,9 @@ export async function change(records,form){
     const row=old||{id:crypto.randomUUID(),course,base:''};
     const file=form.get('file');
     if(file instanceof File && file.name){
-      requireInput(valid(file.name)&&file.name.includes('.')&&file.size<=limit);
+      requireInput(file.size<=limit,'文件过大，单文件最大 20 MB（20 MiB）',413);
+      requireInput(file.size>0,'不能上传空文件');
+      requireInput(valid(file.name)&&file.name.includes('.'),'文件名无效');
       const bytes=new Uint8Array(await file.arrayBuffer());
       validateFile(file,bytes);
       if(old)remove();
