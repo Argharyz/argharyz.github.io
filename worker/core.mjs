@@ -55,7 +55,7 @@ export async function change(records,form){
       additions.push({path:'static'+row.raw,bytes});
     }
     requireInput(row.raw&&name.toLowerCase().endsWith('.'+extension(row.raw)),'请选择文件并保留扩展名');
-    Object.assign(row,{name,description,tags,purpose,date});
+    Object.assign(row,{modified:new Date().toISOString(),name,description,tags,purpose,date});
     if(!old)list.push(row);
   }
   additions.push({path:'src/data/materials.json',bytes:new TextEncoder().encode(JSON.stringify(list,null,2)+'\n')});

@@ -24,11 +24,12 @@ export async function repository(env){
   const {token}=await github('/app/installations/'+env.INSTALLATION_ID+'/access_tokens',jwt,{
     repositories:['argharyz.github.io'],permissions:{contents:'write'}
   });
-  async function read(path,head){
+  async function read(path,head,binary=false){
     const file=await github(root+'/contents/'+path+'?ref='+head,token);
     requireInput(file.type==='file'&&file.size<=5242880,'文件过大',413);
     const blob=file.encoding==='base64'?file:await github(root+'/git/blobs/'+file.sha,token);
-    return new TextDecoder().decode(Uint8Array.from(atob(blob.content),c=>c.charCodeAt(0)));
+    const content=Uint8Array.from(atob(blob.content),c=>c.charCodeAt(0));
+    return binary?content:new TextDecoder().decode(content);
   }
   const head=(await github(root+'/git/ref/heads/main',token)).object.sha;
   const list=JSON.parse(await read('src/data/materials.json',head));

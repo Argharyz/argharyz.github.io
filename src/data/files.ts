@@ -16,7 +16,7 @@ function size(bytes:number){
   return bytes<1048576?(bytes/1024).toFixed(1)+' KB':(bytes/1048576).toFixed(1)+' MB';
 }
 export async function listFiles(course:Course){
-  const notes=(await notesFor(course.slug)).map(n=>({
+  const notes=(await notesFor()).map(n=>({
     name:n.filename,category:n.entry.data.category,updated:n.entry.data.updated,raw:n.raw,
     source:n.source,view:n.href,kind:'note'
   }));
@@ -28,7 +28,7 @@ export async function listFiles(course:Course){
   type RecordRow={id:string;course:string;original:string;raw:string;name:string;purpose:string;tags:string[];description:string;date:string;uploaded:string;deleted?:boolean;base?:string};
   const entries:RecordRow[]=records;
   const indexed=entries.filter(r=>r.course===course.slug);
-  const defaults=[...notes,...assets].filter(f=>!indexed.some(r=>r.base===f.raw)).map(f=>({
+  const defaults=[...notes.filter(n=>n.view.startsWith(course.href)),...assets].filter(f=>!entries.some(r=>r.base===f.raw)).map(f=>({
     ...f,original:f.source.split('/').pop()!,description:'',purpose:f.category,tags:[] as string[],uploaded:f.updated,date:f.updated
   }));
   const listed=indexed.filter(r=>!r.deleted).map(r=>{

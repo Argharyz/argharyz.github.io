@@ -1,3 +1,4 @@
+import {courses} from './core.mjs';
 import {SignJWT,jwtVerify,base64url} from 'jose';
 const owner='311954723';
 const origin='https://argharyz-materials.argharyz-archive.workers.dev';
@@ -24,7 +25,16 @@ export function withLogin(protectedHandler){
       catch{return {}}
     }
     if(url.pathname==='/logout'&&req.method==='POST'&&req.headers.get('Origin')===origin)
-      return new Response('已退出资料管理。',{headers:{...noStore,'Content-Type':'text/plain; charset=utf-8','Set-Cookie':cookie('admin','',0)}});
+      {
+        const id=url.searchParams.get('course');
+        const ref=url.searchParams.get('returnTo');
+        const target=new URL('https://argharyz.github.io/');
+        if(courses.includes(id)&&ref==='/courses/'+id+'/'){
+          target.pathname=ref;
+          target.searchParams.set('archiveReturn',url.searchParams.get('saved')==='1'?'saved':'exit');
+        }
+        return redirect(target.href,cookie('admin','',0),cookie('login','',0));
+      }
     if(url.pathname==='/callback'&&req.method==='GET'){
       const flow=await verify('login');
       if(!flow.state||flow.state!==url.searchParams.get('state')||!url.searchParams.get('code'))return fail();
@@ -47,6 +57,7 @@ export function withLogin(protectedHandler){
       code_challenge:base64url.encode(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes(verifier))))});
     const course=url.searchParams.get('course');
     const query=course&&/^[a-z-]{1,40}$/.test(course)?'?course='+course:'';
-    return redirect('https://github.com/login/oauth/authorize?'+params,cookie('login',await sign({state,verifier,query},'10m'),600));
+    const back=query&&url.searchParams.get('returnTo')==='/courses/'+course+'/'?'&returnTo='+encodeURIComponent('/courses/'+course+'/'):'';
+    return redirect('https://github.com/login/oauth/authorize?'+params,cookie('login',await sign({state,verifier,query:query+back},'10m'),600));
   };
 }

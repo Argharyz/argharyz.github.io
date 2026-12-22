@@ -2,13 +2,54 @@
 <style>
 body{max-width:720px;margin:auto;padding:5%;background:#fdfbf6;color:#102d54;font:16px/1.75 Georgia,serif}
 h1{font-weight:400;font-size:2.5rem}small,output{color:#91671f}label{display:block;margin:1rem 0}input,select,textarea,button{font:inherit;color:inherit;background:transparent;border:1px solid #b5893e80;padding:.55rem;box-sizing:border-box;width:100%}button,input[type=checkbox]{width:auto}button{cursor:pointer}button[type=submit]{background:#102d54;color:white}button:disabled{opacity:.5}textarea{min-height:6rem}#body{min-height:28rem;font:15px/1.7 monospace}hr{border:0;border-top:1px solid #b5893e80;margin:2rem 0}
+
+body{max-width:1240px;padding:4%;font-size:15px}
+button,input,select{min-height:40px;font-size:14px}
+button:hover,a:hover{background:#b5893e15}a{color:inherit}
+#filters,.line,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:1rem 0}
+#filters>*{width:auto;flex:1;min-width:105px}#filters input{flex:2;min-width:165px}
+table{border-collapse:collapse;width:100%;text-align:left;border-top:1px solid #b5893e}
+td,th{border-bottom:1px solid #b5893e55;padding:.8rem .45rem}
+td:nth-child(2){overflow-wrap:anywhere;max-width:18rem}
+th{font-weight:400;color:#91671f}td button{border:0;padding:.35rem;color:#855e20}
+input[type=checkbox]{accent-color:#93651b;min-height:18px;width:18px;vertical-align:middle}
+tr:has(:checked){background:#b5893e0d}
+dialog{color:inherit;background:#fdfbf6;border:1px solid #b5893e;width:min(86vw,620px);padding:1.5rem}
+dialog::backdrop{background:#102d5455}
+#selected{margin-right:auto;color:#91671f}nav{justify-content:end}
+#add{background:#102d54;color:white}
+#report{white-space:pre-wrap;overflow-wrap:anywhere;max-height:12rem;overflow:auto}
+[hidden]{display:none!important}
+@media(max-width:950px){
+h1{font-size:1.9rem}#logout{float:none!important}
+thead tr{display:block}th{display:none}th:first-child{display:block}th:first-child:after{content:' 本页全选'}
+table,tbody{display:block}tbody tr{display:flex;flex-wrap:wrap;border-bottom:1px solid #b5893e66;padding:.8rem 0;align-items:center}
+td{border:0;padding:.25rem .5rem;font-size:.87rem}td:nth-child(2){max-width:none;width:calc(100% - 70px);font-size:1.05rem}
+td:last-child{width:100%}td button{padding:.5rem .75rem}button{min-height:44px}#selected{width:100%}
+}
 </style>
 <small>ARGHARYZ　 /　 MATERIALS</small><h1>课程资料管理</h1>
-<form method="post" action="/logout" style="float:right" id="logout"><button type="submit" style="background:transparent;color:inherit">退出</button></form>
+<form method="post" action="/logout" style="float:right" id="logout"><button type="submit" style="background:transparent;color:inherit">退出并返回</button></form>
 <output role="status">正在验证身份…</output>
-<form hidden>
+
+<main hidden>
+<div id="filters"><input placeholder="搜索文件名" aria-label="搜索文件名" type="search"><select aria-label="课程"></select><select aria-label="类型"></select><select aria-label="用途"></select><select aria-label="标签"></select><select aria-label="排序"><option>最近更新</option><option>最早更新</option></select></div>
+<div class="line"><button id="add">＋ 上传资料</button><button id="all">选择全部搜索结果</button><button id="none">取消全选</button><span id="selected" aria-live="polite"></span></div>
+<div class="line"><button data-batch="zip">下载 ZIP</button><button data-batch="edit">批量修改</button><button data-batch="move">移动至</button><button data-batch="delete">批量删除</button></div>
+<dialog id="bulk"><h2></h2><ol style="max-height:28vh;overflow:auto;overflow-wrap:anywhere"></ol>
+<label>目标课程<select id="target"></select></label>
+<label>用途<select id="newPurpose"></select></label>
+<label>资料日期（留空不变）<input type="date" id="newDate"></label>
+<label>替换标签（逗号分隔，留空不变）<input id="newTags"></label>
+<label><input type="checkbox" id="clearTags"> 清空标签</label>
+<button id="abort">取消</button> <button id="proceed">确认</button></dialog>
+<div id="report" role="status"></div>
+<table><thead><tr><th><input type="checkbox" id="pageAll" aria-label="选择当前页"></th><th>文件名称</th><th>所属课程</th><th>用途</th><th>类型</th><th>大小</th><th>更新时间</th><th>操作</th></tr></thead><tbody></tbody></table>
+<nav><select style="width:auto" aria-label="每页数量"><option value="10">10 条</option><option value="5">5 条</option><option value="20">20 条</option></select><button>上一页</button><span></span><button>下一页</button></nav>
+</main>
+<dialog id="editor"><button id="cancel">关闭</button><form hidden>
 <label>课程<select name="course"></select></label>
-<label>资料<select name="id"></select></label>
+<label hidden>资料<select name="id"></select></label>
 <hr>
 <label>上传或替换原件（最大 5 MiB）<input type="file" name="file" accept=".pdf,.md,.mdx,.txt,.tex,.jpg,.jpeg,.png,.gif,.webp,.docx,.pptx,.zip"></label>
 <small id="info"></small>
@@ -22,4 +63,4 @@ h1{font-weight:400;font-size:2.5rem}small,output{color:#91671f}label{display:blo
 <label><input type="checkbox" name="public" value="yes" required> 确认内容会在公开仓库和网站发布，历史版本可能永久保留。已检查隐私和版权。</label>
 <button type="submit">保存并公开</button>
 <button type="button" id="remove">删除资料</button>
-</form><script type="module" src="/admin.js"></script></html>
+</form></dialog><script type="module" src="/admin.js"></script></html>

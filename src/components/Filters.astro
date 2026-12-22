@@ -76,6 +76,46 @@ const {tags,years,types}=Astro.props;
    order.selectedIndex=0;tabs[0].click();sort();
  };
  lookup.oninput=apply;order.onchange=sort;sort();apply();
+
+ const key='archive-return:'+location.pathname;
+ const admin=document.querySelector<HTMLAnchorElement>('a.upload');
+ const controls=[...lookup.querySelectorAll<HTMLInputElement|HTMLSelectElement>('input,select'),order];
+ if(admin){
+   const url=new URL(admin.href);
+   url.searchParams.set('returnTo',location.pathname);
+   admin.href=url.href;
+   admin.addEventListener('click',()=>{
+     try{sessionStorage.setItem(key,JSON.stringify({
+       href:location.href,y:scrollY,panel:panel.hidden,category,
+       values:controls.map(i=>i instanceof HTMLInputElement&&i.type==='checkbox'?i.checked:i.value)
+     }))}catch{}
+   });
+ }
+ const outcome=new URL(location.href).searchParams.get('archiveReturn');
+ if(outcome){
+   history.replaceState(null,'',location.pathname);
+   try{
+     const saved=JSON.parse(sessionStorage.getItem(key)||'null');
+     sessionStorage.removeItem(key);
+     if(saved&&new URL(saved.href).origin===location.origin&&new URL(saved.href).pathname===location.pathname){
+       history.replaceState(null,'',saved.href);
+       controls.forEach((i,k)=>{
+         const v=saved.values[k];
+         if(typeof v==='boolean'&&i instanceof HTMLInputElement)i.checked=v;
+         else if(typeof v==='string'&&i.type!=='checkbox')i.value=v;
+       });
+       if(!saved.panel)toggle.click();
+       ([...tabs].find(t=>t.dataset.filter===saved.category)||tabs[0]).click();
+       sort();
+       document.fonts.ready.then(()=>requestAnimationFrame(()=>scrollTo({top:saved.y,behavior:'instant'})));
+     }
+   }catch{}
+   const tip=document.createElement('div');
+   tip.setAttribute('role','status');
+   tip.textContent=outcome==='saved'?'资料变更已提交，发布后可见':'已退出资料管理';
+   tip.style.cssText='position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--base);padding:.7rem 1.2rem;z-index:20;width:max-content;max-width:94vw';
+   document.body.append(tip);setTimeout(()=>tip.remove(),3600);
+ }
 </script>
 <style>
  #lookup{font-size:.86rem;border-block:1px solid var(--line);margin-top:1rem}

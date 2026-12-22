@@ -1,3 +1,4 @@
+import {batch} from './batch.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import {change,courses,purposes,limit,requireInput} from './core.mjs';
 import {repository} from './github.mjs';
@@ -45,6 +46,7 @@ export function handler(auth,connect){
       const form=await request.formData();
       const db=await connect(env);
       requireInput(db.head===form.get('head'),'其他人已修改资料，请刷新后重新核对',409);
+      if(form.has("batch"))return await batch(db,form);
       const patch=await change(db.list,form);
       return json({sha:await db.commit(patch)});
     }catch(e){

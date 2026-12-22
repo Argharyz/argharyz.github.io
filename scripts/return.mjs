@@ -1,0 +1,30 @@
+import {chromium} from '@playwright/test';
+import {preview} from 'astro';
+import assert from 'node:assert/strict';
+const server=await preview({server:{host:'127.0.0.1',port:4390}});
+const b=await chromium.launch({channel:'chrome'});
+try{
+ const p=await b.newPage({viewport:{width:390,height:720},reducedMotion:'reduce'});
+ const url='http://127.0.0.1:'+server.port+'/courses/calculus/?q=切线&page=3#materials';
+ await p.route('https://argharyz-materials.argharyz-archive.workers.dev/**',r=>r.fulfill({body:'Admin'}));
+ await p.goto(url);
+ const search=p.locator('#lookup input[type=search]');
+ await search.fill('切线');
+ await p.locator('#lookup button').first().click();
+ await p.selectOption('[name=type]','PDF');
+ await p.selectOption('#order','za');
+ await p.locator('a.upload').scrollIntoViewIfNeeded();
+ const y=await p.evaluate(()=>scrollY);
+ await p.click('a.upload');
+ assert.equal(new URL(p.url()).searchParams.get('returnTo'),'/courses/calculus/');
+ await p.goto(url.split('?')[0]+'?archiveReturn=saved');
+ await p.waitForTimeout(450);
+ assert.equal(decodeURI(p.url()),url);
+ assert.equal(await search.inputValue(),'切线');
+ assert.equal(await p.inputValue('#order'),'za');
+ assert.equal(await p.inputValue('[name=type]'),'PDF');
+ assert.equal(await p.locator('.file-list li:visible').count(),1);
+ assert(Math.abs(await p.evaluate(()=>scrollY)-y)<10);
+ await p.screenshot({path:'.local/phase4/return.jpg',quality:93});
+ console.log('Return URL, pagination query, selection, sorting and scroll restored');
+}finally{await b.close();await server.stop()}

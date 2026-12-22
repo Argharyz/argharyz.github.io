@@ -69,3 +69,10 @@ const session=success.headers.getSetCookie().find(s=>s.startsWith('__Host-admin=
 assert.match(session,/HttpOnly; Secure; SameSite=Lax/);
 assert.equal((await visitAdmin('/api',session.split(';')[0])).status,200);
 console.log('Verified owner-only GitHub sign-in, PKCE, state and authenticated API');
+
+for(const [path,expected] of [['/courses/calculus/','/courses/calculus/?archiveReturn=saved'],['//evil.example','/'],['https://evil.example','/'],['','/']]){
+  const result=await worker.fetch(new Request(origin+'/logout?course=calculus&saved=1&returnTo='+encodeURIComponent(path),{method:'POST',headers:{Origin:origin,Cookie:session.split(';')[0]}}),oauth);
+  assert.equal(result.status,303);
+  assert.equal(result.headers.get('Location'),'https://argharyz.github.io'+expected);
+  assert(result.headers.getSetCookie().every(c=>c.includes('Max-Age=0')));
+}
