@@ -14,9 +14,14 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.0",
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "astro": "^7.5.2",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
     "sharp": "^0.35.6"
   },
   "devDependencies": {

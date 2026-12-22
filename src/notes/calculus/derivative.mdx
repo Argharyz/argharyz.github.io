@@ -1,0 +1,60 @@
+---
+public: true
+title: From secants to tangents
+chapter: 2
+order: 1
+updated: "2026-12-22"
+---
+
+## A slope at one point
+
+Track a particle whose position is $s(t)=t^2$. Over an interval of length $h$, the average velocity is the slope of a secant. What happens as the interval shrinks?
+
+> **Theorem · Derivative of a square**
+>
+> For every real $t$, the derivative of $s(t)=t^2$ is $2t$.
+
+> **Proof**
+>
+> For $h\ne0$, expand the square and cancel the common factor:
+>
+> $$
+> \begin{aligned}
+> \frac{s(t+h)-s(t)}{h}
+> &=\frac{2th+h^2}{h}\\
+> &=2t+h\xrightarrow{h\to0}2t.
+> \end{aligned}
+> $$
+>
+> Both one-sided limits agree. $\square$
+
+## A matrix for the tangent
+
+Write the tangent as $y=mx+b$. At time $t$ it must have slope $2t$ and pass through $(t,t^2)$. In matrix form,
+
+$$
+\begin{bmatrix}1&0\\t&1\end{bmatrix}
+\begin{bmatrix}m\\b\end{bmatrix}
+=
+\begin{bmatrix}2t\\t^2\end{bmatrix}
+\quad\Longrightarrow\quad
+\begin{bmatrix}m\\b\end{bmatrix}
+=
+\begin{bmatrix}2t\\-t^2\end{bmatrix}.
+$$
+
+At $t=2$ the tangent is $y=4x-4$. The vertical gap between the parabola and this line is $(x-2)^2$.
+
+![The line y = 4x − 4 touches the parabola at (2, 4).](/figures/tangent.svg)
+
+## Check the approximation
+
+<small>Numerical experiment · Python</small>
+
+```python
+for h in (0.1, 0.01, 0.001):
+    slope = ((2 + h)**2 - 4) / h
+    print(h, slope)
+```
+
+Predict the error before running the code. What changes if the step is negative?

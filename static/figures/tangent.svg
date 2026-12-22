@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 245">
+<rect width="500" height="245" fill="#fdfbf6"/>
+<g fill="none" stroke="#b5893e"><path d="M55 15V202H460M255 202V122H55" stroke-dasharray="3 4"/><path d="M55 15V202H460"/><path d="M135 218L380 22" stroke-width="2"/>
+<path d="M55 202Q205 202 355 22" stroke="#102d54" stroke-width="2.5"/>
+<circle cx="255" cy="122" r="5" fill="#b5893e"/></g>
+<g font-family="Georgia,serif" font-size="17" fill="#102d54"><text x="365" y="18">x²</text><text x="385" y="42" fill="#91671f">4x − 4</text><text x="249" y="224">2</text><text x="34" y="128">4</text><text x="460" y="223">x</text><text x="38" y="24">y</text></g></svg>

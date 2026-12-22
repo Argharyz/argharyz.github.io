@@ -10,10 +10,28 @@ Copy `src/data/courses/calculus.json` to a new file in the same directory. Use a
 - Set `sample` to indicate whether the course is illustrative. All seven initial courses are samples. Status and term describe the catalogue only.
 - Only entries with `public` set to true are rendered. This repository itself is public. Keep private notes, PDFs, course files and personal study records outside it.
 
-## Extension points
+## Publish a note
 
-`src/data/catalog.ts` validates metadata at build time. Use the slug for future search records and for progress stored separately from public data. Optional `resources` entries take a `kind` of `markdown` or `pdf` and a stable public `id`. Readers and KaTeX processing can resolve these IDs later. No files are loaded by this field.
+Create `src/notes/<course slug>/<note-name>.md` or `.mdx`. Use lowercase ASCII filenames with hyphens. Only commit reviewed public content. MDX can run code at build time, so only use trusted sources.
+
+```yaml
+---
+public: true
+title: A missing point
+chapter: 1
+order: 1
+updated: "2026-12-22"
+---
+```
+
+The chapter number is the one-based position in the course's topics array. Notes are ordered by chapter and then order. Keep topic names unique and stable because progress is saved by topic name in the reader's browser. When rearranging chapters, update the numbers in the notes.
+
+Use H2 and H3 for the page index. Use a blockquote with a bold heading for a definition, theorem or proof. Write inline math between single dollar signs, display math between lines of double dollar signs. Use fenced code blocks with a language name for syntax highlighting. Place reviewed public diagrams in `static/figures/` and reference them with `![description](/figures/name.svg)`.
+
+## Course materials
+
+Add a PDF record to the course JSON resources array using the example in calculus.json. The id must match the basename of the PDF in `static/materials/`. Set tex to true only when the corresponding .tex file is available. Add an exact .gitignore exception for each approved public PDF. Keep build products, original private sources and unreviewed files outside the repository. Each note and course uses the same layout in src/layouts/Course.astro.
 
 ## Verify
 
-Run `pnpm check`, `pnpm build`, then `node scripts/atlas.mjs` with Chrome installed. The test serves local build files through Playwright and writes screenshots to the ignored directory `.local/phase2/`. Set `ARCHIVE_URL` to test a deployed site instead.
+Use `node scripts/reader.mjs` after building to test the reader, progress storage and download integrity. Run `pnpm check`, `pnpm build`, then `node scripts/atlas.mjs` with Chrome installed. The test serves local build files through Playwright and writes screenshots to the ignored directory `.local/phase2/`. Set `ARCHIVE_URL` to test a deployed site instead.

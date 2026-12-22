@@ -1,0 +1,56 @@
+---
+import Archive from './Archive.astro';
+import Seal from '../components/Seal.astro';
+import {subjects,type Course} from '../data/catalog';
+import '../styles/reader.css';
+import {notesFor} from '../data/notes';
+interface Props {
+  course:Course;
+  toc:{slug:string;text:string;depth?:number}[];
+  title?:string;
+  updated?:string;
+}
+const {course:c,toc,title}=Astro.props;
+const notes=await notesFor(c.slug);
+const updated=Astro.props.updated || [c.updated,...notes.map(n=>n.entry.data.updated)].sort().pop();
+---
+<Archive title={title?title+' · '+c.title:c.title} description={c.summary}>
+  <div class="book">
+    <nav aria-label="Breadcrumb" class="crumb">
+      <a href="/courses/">Courses</a> / <a href={'/courses/?subject='+c.subject}>{subjects[c.subject]}</a>
+      {title && <span>/　<a href={c.href}>{c.title}</a></span>}
+    </nav>
+    <div class="mast">
+      <div><small>{c.sample?'Sample course · ':''}{c.year} · {c.term} · {c.status}</small>
+        <h1>{title||c.title}</h1>
+        {!title && <span lang="zh-CN">{c.zh}</span>}
+      </div>
+      <Seal id={c.slug}/>
+    </div>
+    <div class="leaf">
+      <nav class="rail chapters" aria-label="Chapters">
+        <details open><summary><small>Chapters</small></summary>
+        {c.topics.map((topic,i)=><div><a href={c.href+'#part-'+(i+1)}><b>{String(i+1).padStart(2,'0')}</b>{topic}</a>
+        {notes.filter(n=>n.entry.data.chapter===i+1).map(n=><a class="sub" aria-current={n.href===Astro.url.pathname?'page':undefined} href={n.href}>{n.entry.data.title}</a>)}</div>)}
+        <a href={c.href+'#materials'}>Course materials ↗</a></details>
+      </nav>
+      <div class="paper"><slot/></div>
+      <aside class="rail">
+        <nav aria-label="On this page"><details open><summary><small>On this page</small></summary>
+          {toc.map(h=><a class:list={{sub:h.depth===3}} href={'#'+h.slug}>{h.text}</a>)}
+        </details></nav>
+        <small>Related</small>
+        <a href={c.href}>{c.title} · Overview</a>
+        <a href={'/courses/?subject='+c.subject}>{subjects[c.subject]} ↗</a>
+        <small>Last updated</small><time datetime={updated}>{updated}</time>
+      </aside>
+    </div>
+  </div>
+</Archive>
+<script>
+  const narrow=matchMedia('(max-width:960px)');
+  const panels=document.querySelectorAll<HTMLDetailsElement>('.rail details');
+  function arrange(){for(const panel of panels)panel.open=!narrow.matches}
+  narrow.addEventListener('change',arrange);
+  arrange();
+</script>

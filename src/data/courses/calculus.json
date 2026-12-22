@@ -14,5 +14,15 @@
     "The derivative as a local model",
     "Accumulation and the integral"
   ],
-  "question": "Sketch two different velocity curves that give the same total distance. What can the integral tell you about the journey?"
+  "question": "Sketch two different velocity curves that give the same total distance. What can the integral tell you about the journey?",
+  "resources": [
+    {
+      "id": "tangent",
+      "kind": "pdf",
+      "category": "Worksheet",
+      "title": "From a gap to a tangent",
+      "description": "Estimate velocity from two readings, find the exact tangent and check the size of the error. Includes answers.",
+      "tex": true
+    }
+  ]
 }

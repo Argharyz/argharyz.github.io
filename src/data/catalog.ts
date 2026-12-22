@@ -15,7 +15,7 @@ const schema = z.object({
   year:text, term:text, status:z.enum(['Current','Planned','Archived']),
   updated:z.iso.date(), summary:text, topics:z.array(text).min(1), question:text,
   // Optional public resource identifiers for future readers. No local file paths.
-  resources:z.array(z.object({kind:z.enum(['markdown','pdf']),id:z.string().regex(/^[a-z0-9-]+$/)})).optional()
+  resources:z.array(z.object({kind:z.enum(['markdown','pdf']),id:z.string().regex(/^[a-z0-9-]+$/),category:text,title:text,description:text,tex:z.boolean().optional()})).optional()
 }).strict();
 
 const source = import.meta.glob('./courses/*.json',{eager:true,import:'default'});

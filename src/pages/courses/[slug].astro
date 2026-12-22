@@ -1,27 +1,50 @@
 ---
-import Archive from '../../layouts/Archive.astro';
-import Icon from '../../components/Icon.astro';
-import Seal from '../../components/Seal.astro';
-import {courses,subjects} from '../../data/catalog';
+import {notesFor} from '../../data/notes';
+import Materials from '../../components/Materials.astro';
+import Course from '../../layouts/Course.astro';
+import {courses} from '../../data/catalog';
 export function getStaticPaths(){
   return courses.map(course=>({params:{slug:course.slug},props:{course}}));
 }
 const {course:c}=Astro.props;
+const notes=await notesFor(c.slug);
+const toc=[{slug:'overview',text:'Overview'},{slug:'outline',text:'Course outline'},{slug:'question',text:'Opening question'},{slug:'materials',text:'Course materials'}];
 ---
-<Archive title={c.title} description={c.summary}>
-  <div class="wrap atlas-page">
-    <nav aria-label="Breadcrumb" class="crumb">
-      <a href="/courses/">Courses</a> / <a href={'/courses/?subject='+c.subject}>{subjects[c.subject]}</a>
-    </nav>
-    <div class="course-intro">
-      <div><small>{c.sample?'Sample course · ':''}{c.year} · {c.term} · {c.status}</small>
-      <h1>{c.title}</h1><span lang="zh-CN">{c.zh}</span><p>{c.summary}</p></div>
-      <Seal id={c.slug}/>
-    </div>
-    <section class="chapter"><h2>Course outline</h2>
-      <ol>{c.topics.map(t=><li>{t}</li>)}</ol>
-    </section>
-    <section class="chapter"><h2>Opening question</h2><p>{c.question}</p></section>
-    <a class="more" href="/courses/">All courses <Icon name="arrow"/></a>
-  </div>
-</Archive>
+<Course course={c} toc={toc}>
+  <section><h2 id="overview">Overview</h2><p>{c.summary}</p></section>
+  <section class="chapter" data-course={c.slug}>
+    <h2 id="outline">Course outline</h2>
+    <output aria-live="polite"></output><progress aria-label="Completed chapters" max={c.topics.length} value="0"></progress>
+    <ol>{c.topics.map((topic,i)=><li id={'part-'+(i+1)}>
+      <div><label><input type="checkbox" value={topic}/>{topic}</label>
+        {notes.filter(n=>n.entry.data.chapter===i+1).map(n=><a class="note-link" href={n.href}>{n.entry.data.title} →</a>)}</div>
+    </li>)}</ol>
+  </section>
+  <section><h2 id="question">Opening question</h2><p>{c.question}</p></section>
+  <section><h2 id="materials">Course materials</h2><Materials course={c}/></section>
+</Course>
+<script>
+  const list=document.querySelector<HTMLElement>('[data-course]')!;
+  const boxes=[...list.querySelectorAll('input')];
+  const key='atlas:chapters:'+list.dataset.course;
+  let local=true;
+  function update(){
+    const done=boxes.filter(b=>b.checked);
+    list.querySelector('progress')!.value=done.length;
+    list.querySelector('output')!.value=done.length+' of '+boxes.length+' completed · '+(local?'This browser':'Session only');
+  }
+  function restore(){
+    try {
+      const saved=JSON.parse(localStorage.getItem(key)||'[]');
+      for(const b of boxes)b.checked=Array.isArray(saved)&&saved.includes(b.value);
+    } catch {local=false}
+    update();
+  }
+  list.onchange=()=>{
+    try {localStorage.setItem(key,JSON.stringify(boxes.filter(b=>b.checked).map(b=>b.value)))}
+    catch {local=false}
+    update();
+  };
+  window.addEventListener('pageshow',restore);
+  restore();
+</script>

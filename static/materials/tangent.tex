@@ -1,0 +1,50 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,xcolor}
+\definecolor{navy}{HTML}{102D54}
+\definecolor{brass}{HTML}{91671F}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\ruleline}{\par{\color{brass}\rule{\linewidth}{.5pt}}\par}
+\newcommand{\task}[2]{\par\vspace{8mm}{\large\textcolor{brass}{#1}\quad\textbf{#2}}\par\medskip}
+\begin{document}
+\color{navy}
+{\sffamily\small ARGHARYZ\hfill CALCULUS \quad / \quad WORKSHEET 01}
+\ruleline
+\vspace{10mm}
+{\Huge From a gap to a tangent}\par
+\bigskip
+A particle moves along a line. Its position in metres after $t$ seconds is
+$s(t)=t^2$. How fast is it moving at $t=2$?
+\task{01}{Estimate the speed}
+Find the average velocity $v_h$ between times $2$ and $2+h$. Complete the row
+below, keeping the sign of each step.
+\[
+v_h=\frac{s(2+h)-s(2)}{h}
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{c|rrrr}
+$h$ (s) & $-0.1$ & $-0.01$ & $0.01$ & $0.1$\\ \hline
+$v_h$ (m/s) & \quad & \quad & \quad & \quad \\ \hline
+\end{tabular}
+\end{center}
+\task{02}{Remove the gap}
+Why is the quotient undefined at $h=0$? Simplify it for nonzero $h$, then
+take the limit from both sides. Find a range of steps that keeps the speed
+estimate within $0.005$ m/s of the limit.
+\vspace{14mm}
+\ruleline
+\task{03}{Measure the error}
+Find the tangent line $L(t)$ at $t=2$. Factor $s(t)-L(t)$.
+How does the error change when you halve the distance from $2$?
+\vspace{14mm}
+\ruleline
+\vfill
+{\small\textcolor{brass}{\sffamily CHECK YOUR WORK}\par\medskip
+The speeds are $3.9$, $3.99$, $4.01$ and $4.1$ m/s. Since $v_h=4+h$, choose
+$0<|h|<0.005$. The tangent is $L(t)=4t-4$. The gap $(t-2)^2$ falls to one
+quarter when the distance halves.}
+\ruleline
+{\small\itshape Argharyz Academic Archive\hfill 1 / 1}
+\end{document}

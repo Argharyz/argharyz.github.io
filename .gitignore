@@ -6,6 +6,7 @@ dist/
 private/
 **/private/
 *.pdf
+!static/materials/tangent.pdf
 *.ppt*
 *.doc*
 *.zip
