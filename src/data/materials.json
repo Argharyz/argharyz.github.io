@@ -286,5 +286,22 @@
     ],
     "purpose": "讲义",
     "date": "2026-12-22"
+  },
+  {
+    "id": "5716b306-6acf-4d7c-b7df-7ced47a6f046",
+    "course": "problem-solving",
+    "base": "",
+    "original": "(SM)Schaum's_Outlines_-_Discrete_Mathematics,_3rd_Ed._by_Seymour_Lipschutz.pdf",
+    "raw": "/uploads/daa04b5c-845e-4bc5-811c-9fe15b4695c3.pdf",
+    "uploaded": "2026-12-22T11:00:52.512Z",
+    "bytes": 4178269,
+    "modified": "2026-12-22T11:00:52.512Z",
+    "name": "(SM)Schaum's_Outlines_-_Discrete_Mathematics,_3rd_Ed._by_Seymour_Lipschutz.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "讲义",
+    "date": "2026-12-22"
   }
 ]
