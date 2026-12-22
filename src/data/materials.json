@@ -184,5 +184,22 @@
     "tags": [],
     "purpose": "其他",
     "date": "2026-12-22"
+  },
+  {
+    "id": "d37677d3-a0e7-4652-b2be-df56317ca108",
+    "course": "college-english",
+    "base": "",
+    "original": "通用学术英语听说I-听力填空-答案.docx",
+    "raw": "/uploads/f86bd604-e471-4b1f-ad93-a3c39e2f7aaa.docx",
+    "uploaded": "2026-12-22T09:29:07.759Z",
+    "bytes": 36359,
+    "modified": "2026-12-22T09:29:07.759Z",
+    "name": "通用学术英语听说I-听力填空-答案.docx",
+    "description": "",
+    "tags": [
+      "英语"
+    ],
+    "purpose": "参考答案",
+    "date": "2026-12-22"
   }
 ]
