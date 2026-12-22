@@ -145,5 +145,22 @@
     ],
     "purpose": "试卷",
     "date": "2026-12-22"
+  },
+  {
+    "id": "70c63b54-21bf-4b87-adc8-0b4ac86f0aba",
+    "course": "calculus",
+    "base": "",
+    "original": "微积分期末模拟卷A解析.pdf",
+    "raw": "/uploads/f07883fe-8470-46ce-84f9-6c8c0463f6c3.pdf",
+    "uploaded": "2026-12-22T07:48:38.358Z",
+    "bytes": 150498,
+    "modified": "2026-12-22T07:48:38.358Z",
+    "name": "微积分期末模拟卷A解析.pdf",
+    "description": "",
+    "tags": [
+      "微积分"
+    ],
+    "purpose": "参考答案",
+    "date": "2026-12-22"
   }
 ]
