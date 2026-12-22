@@ -20,9 +20,7 @@
   display:flex; flex-direction:column; align-items:center; gap:.7rem;
   font-size:.71rem; letter-spacing:.2em; font-weight:700; text-transform:uppercase; white-space: nowrap;
 }
-.enter svg { color: var(--gold); width: 26px; height:26px; transform: rotate(90deg); transition: transform .45s }
-.enter:hover { color:var(--accent) }
-.enter:hover svg { transform:translateY(5px) rotate(90deg) }
+.enter svg { color: var(--gold); width: 26px; height:26px; transform: rotate(90deg) }
 .gallery-tools { right:var(--edge); display:grid; justify-items:end; gap:.55rem }
 .caption { display:flex; gap:1.1rem; align-items:center; line-height:1 }
 .caption span, .controls { display:flex; align-items:center; gap:.6rem }

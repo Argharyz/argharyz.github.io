@@ -15,7 +15,7 @@ const {Content}=await render(n.entry);
 <Course course={n.course} title={n.entry.data.title} updated={n.entry.data.updated} raw={n.raw} filename={n.filename}>
   <div class="prose"><Content/></div>
   <nav class="pager" aria-label="Reading sequence">
-    {prev && <a rel="prev" href={prev.href}>← {prev.entry.data.title}</a>}
-    {next && <a rel="next" href={next.href}>{next.entry.data.title} →</a>}
+    {prev && <a rel="prev" href={prev.href}>← <span><span class="link-title flowing">{prev.entry.data.title}</span></span></a>}
+    {next && <a rel="next" href={next.href}><span><span class="link-title flowing">{next.entry.data.title}</span></span> →</a>}
   </nav>
 </Course>

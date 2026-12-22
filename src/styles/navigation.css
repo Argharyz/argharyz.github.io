@@ -39,7 +39,7 @@ dialog form::after{content:"";position:absolute;inset:auto 0 0;height:1px;backgr
 dialog form:focus-within::after{transform:scaleX(1)}
 dialog form:focus-within{border-color:var(--gold);background:var(--wash)}
 dialog form button{flex:none}
-.tools button:hover,dialog form button:hover,.results a:is(:hover,:focus-visible){background:var(--wash);color:var(--accent)}
+.tools button:hover,dialog form button:hover{background:var(--wash);color:var(--accent)}
 .results a{overflow-wrap:anywhere}
 body:has(dialog[open]) { overflow: hidden }
 form { padding: 1rem; gap: 1rem; border-bottom: 1px solid var(--line); color: var(--accent) }

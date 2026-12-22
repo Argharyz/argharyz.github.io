@@ -27,7 +27,7 @@ import Icon from './Icon.astro';
 <dialog aria-label="Archive index">
   <form method="dialog"><Icon name="search" /><input autofocus placeholder="Find a page or title" aria-label="Find a page or title" type="search" /><button aria-label="Close"><Icon name="close" /></button></form>
   <div class="results">
-    {index.map(item => <a href={item.href}>{item.name}<Icon name="arrow" /></a>)}
+    {index.map(item => <a href={item.href}><span><span class="link-title flowing">{item.name}</span></span><Icon name="arrow" /></a>)}
     <p hidden>No matching titles</p>
   </div>
 </dialog>

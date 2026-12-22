@@ -28,7 +28,7 @@ const filters=[
     <div class="catalogue">
       {courses.map(c=><a href={c.href} class="course" data-subject={c.subject} data-year={c.year} data-term={c.term} data-status={c.status}>
         <Seal id={c.slug}/>
-        <div><small>{subjects[c.subject]}</small><h2>{c.title}</h2><span lang="zh-CN">{c.zh}</span><p>{c.summary}</p></div>
+        <div><small>{subjects[c.subject]}</small><h2><span class="link-title flowing">{c.title}</span></h2><span lang="zh-CN">{c.zh}</span><p>{c.summary}</p></div>
         <div class="term"><strong>{c.status}</strong>{c.year} · {c.term}<span class="more">View course <Icon name="arrow"/></span></div>
       </a>)}
     </div>

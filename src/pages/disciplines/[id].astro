@@ -16,7 +16,7 @@ const entries=courses.filter(c=>c.subject===d.id);
     <small>Courses</small>
     <div class="catalogue">
       {entries.map(c=><a class="course" href={c.href}><Seal id={c.slug}/>
-        <div><h2>{c.title}</h2><span lang="zh-CN">{c.zh}</span><p>{c.summary}</p></div>
+        <div><h2><span class="link-title flowing">{c.title}</span></h2><span lang="zh-CN">{c.zh}</span><p>{c.summary}</p></div>
         <span class="more">Materials <Icon name="arrow"/></span>
       </a>)}
       {!entries.length && <p class="notice">No courses available yet.</p>}

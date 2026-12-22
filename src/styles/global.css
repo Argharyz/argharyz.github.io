@@ -80,7 +80,39 @@ option {background:var(--base);color:var(--ink)}
 .entry, .results a, footer, .more { display: flex; align-items: center; justify-content: space-between; gap: 1rem }
 .entry, .results a { border-bottom: 1px solid var(--line); padding: .85rem 0 }
 .entry svg, .results svg { color: var(--accent); width: 18px; flex-shrink: 0; transform: rotate(-45deg) }
-.entry:hover, .results a:hover { color: var(--accent) }
+/* Keep the whole link interactive, but confine the feedback to its title. */
+a:has(.link-title):active { background-color:transparent }
+.link-title {
+  --timing: 280ms var(--ease);
+  position:relative;
+  display:inline-block;
+  max-width:100%;
+  transition:color var(--timing);
+}
+.link-title::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 -.06em;
+  height:1px;
+  background:var(--gold);
+  transform:scaleX(var(--line-scale,0));
+  transform-origin:center;
+  transition:transform var(--timing);
+}
+/* Inline fragments need a separate, text-width rule on each wrapped line. */
+.link-title.flowing {
+  display:inline;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  background:linear-gradient(var(--gold),var(--gold)) center bottom /
+    calc(var(--line-scale,0) * 100%) 1px no-repeat;
+  transition:color var(--timing),background-size var(--timing);
+}
+.link-title.flowing::after { content:none }
+a:is(:focus-visible,:active) .link-title { color:var(--accent); --line-scale:1 }
+@media (hover:hover) {
+  a:hover .link-title { color:var(--accent); --line-scale:1 }
+}
 .more { display: inline-flex; margin-top: 2rem; color: var(--accent) }
 .more svg { width: 19px; transition: transform .3s }
 .more:hover svg { transform: translateX(4px) }

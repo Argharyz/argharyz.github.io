@@ -22,7 +22,7 @@ import {current,recent} from '../data/catalog';
         <a class="more" href="/courses/">All courses <Icon name="arrow"/></a>
       </div>
       <div class="studies">{current.slice(0,3).map(c=><a href={c.href}>
-        <Seal id={c.slug}/><small>{c.year} · {c.term}</small><h3>{c.title}</h3><span lang="zh-CN">{c.zh}</span>
+        <Seal id={c.slug}/><small>{c.year} · {c.term}</small><h3><span class="link-title flowing">{c.title}</span></h3><span lang="zh-CN">{c.zh}</span>
         <p>{c.summary}</p><span class="more">View course <Icon name="arrow"/></span>
       </a>)}</div>
       {!current.length && <p>No courses are marked current.</p>}
@@ -34,7 +34,7 @@ import {current,recent} from '../data/catalog';
     </section>
     <div class="folio">
       <section data-reveal><small>03　/　Catalogue</small><h2>Recent Updates</h2>
-        {recent.map(c=><a class="entry" href={c.href}><time datetime={c.updated}>{c.updated}</time><span>{c.title}</span><Icon name="arrow"/></a>)}
+        {recent.map(c=><a class="entry" href={c.href}><time datetime={c.updated}>{c.updated}</time><span><span class="link-title flowing">{c.title}</span></span><Icon name="arrow"/></a>)}
       </section>
 
     </div>
