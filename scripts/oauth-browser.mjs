@@ -1,5 +1,5 @@
-// Loopback only. Exercise real Chrome cookie and redirect behavior against a fake GitHub.
-import {chromium} from '@playwright/test';
+// Loopback only. Exercise real Firefox cookie and redirect behavior against a fake GitHub.
+import {firefox} from '@playwright/test';
 import {createServer} from 'node:http';
 import assert from 'node:assert/strict';
 import {withLogin} from '../worker/login.mjs';
@@ -58,9 +58,9 @@ const server=createServer(async(req,res)=>{
 });
 await listen(server);
 origin='http://127.0.0.1:'+server.address().port;
-const options={channel:'chrome',args:['--host-resolver-rules=MAP localhost 127.0.0.1','--no-proxy-server']};
-const normal=await chromium.launchPersistentContext('',options);
-const browser=await chromium.launch(options);
+const options={headless:true};
+const normal=await firefox.launchPersistentContext('',options);
+const browser=await firefox.launch(options);
 const privateWindow=await browser.newContext();
 const path='/?course=calculus&returnTo=%2Fcourses%2Fcalculus%2F';
 const auth=async page=>{await page.locator('a').click();await page.waitForLoadState()};
@@ -105,7 +105,7 @@ try{
     await auth(a);assert.equal(events.at(-1).stage,'flow_cookie');
     assert.equal(exchanges,count);
     await a.goto(origin+'/?sessionCheck=1');assert.equal(events.at(-1).stage,'session_cookie');
-    console.log(context===normal?'Persistent Chrome passed':'Incognito Chrome passed');
+    console.log(context===normal?'Persistent Firefox passed':'Incognito Firefox passed');
   }
   const logs=JSON.stringify(events);
   for(const value of [secret,env.CLIENT_SECRET,env.SESSION_KEY,'/callback',...flows.keys(),...[...flows.values()].map(f=>f.state)])

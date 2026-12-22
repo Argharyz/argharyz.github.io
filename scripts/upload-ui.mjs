@@ -1,4 +1,4 @@
-import {chromium} from '@playwright/test';
+import {firefox} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {Readable} from 'node:stream';
@@ -19,7 +19,7 @@ const server=createServer(async(req,res)=>{
   res.writeHead(result.status,Object.fromEntries(result.headers));res.end(Buffer.from(await result.arrayBuffer()));
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const browser=await chromium.launch({channel:'chrome'});
+const browser=await firefox.launch({headless:true});
 try{
   for(const width of [390,1280]){
     db.list=[];

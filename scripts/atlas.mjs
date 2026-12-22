@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { chromium } from '@playwright/test';
+import { firefox } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 const baseURL=process.env.ARCHIVE_URL || 'http://localhost:4321';
-const browser=await chromium.launch({channel:'chrome',headless:true});
+const browser=await firefox.launch({headless:true});
 const errors=[];
 await mkdir('.local/phase2',{recursive:true});
 try{

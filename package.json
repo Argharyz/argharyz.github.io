@@ -8,6 +8,9 @@
     "node": ">=24.16.0"
   },
   "scripts": {
+    "firefox:install": "playwright install firefox",
+    "firefox:mcp": "node scripts/firefox-mcp.mjs",
+    "test:firefox": "pnpm build && playwright test --project=firefox && node scripts/motion.mjs && node scripts/figures.mjs && node scripts/atlas.mjs && node scripts/upload-ui.mjs && node scripts/oauth-browser.mjs && node scripts/logout.mjs",
     "dev": "astro dev",
     "check": "astro check",
     "build": "astro build && node scripts/verify.mjs",
@@ -31,6 +34,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@playwright/mcp": "0.0.88",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "typescript": "^6.0.3"

@@ -1,10 +1,10 @@
-import { chromium } from '@playwright/test';
+import { firefox } from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {preview} from 'astro';
 const server=process.env.ARCHIVE_URL?null:await preview({server:{host:'127.0.0.1',port:4359}});
 const baseURL=process.env.ARCHIVE_URL || 'http://127.0.0.1:'+server.port;
-const browser=await chromium.launch({channel:'chrome'});
+const browser=await firefox.launch({headless:true});
 const errors=[];
 await mkdir('.local/files',{recursive:true});
 try{

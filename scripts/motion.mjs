@@ -1,6 +1,6 @@
-import {chromium} from '@playwright/test';
+import {firefox} from '@playwright/test';
 import assert from 'node:assert/strict';
-const browser=await chromium.launch({channel:'chrome'});
+const browser=await firefox.launch({headless:true});
 const baseURL=process.env.ARCHIVE_URL || 'http://localhost:4321';
 try {
  for (const [width,height,deviceScaleFactor] of [[1440,900,1],[390,844,2]]) {

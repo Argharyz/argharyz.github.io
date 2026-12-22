@@ -1,10 +1,10 @@
-import {chromium} from '@playwright/test';
+import {firefox} from '@playwright/test';
 import {preview} from 'astro';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const server=process.env.ARCHIVE_URL?null:await preview({server:{host:'127.0.0.1',port:4365}});
 const baseURL=process.env.ARCHIVE_URL||'http://127.0.0.1:'+server.port;
-const browser=await chromium.launch({channel:'chrome'});
+const browser=await firefox.launch({headless:true});
 await mkdir('.local/revision',{recursive:true});
 try{
  for(const [width,height,dpr] of [[1440,900,1],[390,844,2]]){

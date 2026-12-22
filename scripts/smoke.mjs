@@ -1,9 +1,9 @@
-import { chromium } from '@playwright/test';
+import { firefox } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 
 const baseURL = process.env.ARCHIVE_URL ?? 'http://127.0.0.1:4321';
-const browser = await chromium.launch({channel: process.env.BROWSER_CHANNEL || 'chrome', headless: true});
+const browser = await firefox.launch({headless:true});
 const errors = [];
 await mkdir('.local', {recursive:true});
 try {

@@ -1,4 +1,4 @@
-import {chromium} from '@playwright/test';
+import {firefox} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {handler} from '../worker/index.mjs';
@@ -8,7 +8,7 @@ const origin='https://argharyz-materials.argharyz-archive.workers.dev';
 const site='https://argharyz.github.io';
 const app=handler(async()=>true,async()=>({head:'test',list:[]}));
 const logout=withLogin(()=>new Response(null,{status:403}));
-const browser=await chromium.launch({channel:'chrome'});
+const browser=await firefox.launch({headless:true});
 try {
   const page=await browser.newPage();
   page.on('console',msg=>{if(msg.type()==='error')console.error(msg.text())});

@@ -1,9 +1,9 @@
-import {chromium} from '@playwright/test';
+import {firefox} from '@playwright/test';
 import {preview} from 'astro';
 import assert from 'node:assert/strict';
 const mode=process.argv[2]||'local';
 const server=mode==='live'?null:await preview({server:{host:'127.0.0.1',port:4395}});
-const browser=await chromium.launch({channel:'chrome'});
+const browser=await firefox.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1280,height:960},reducedMotion:'reduce'});
  const warnings=[],maps=[];

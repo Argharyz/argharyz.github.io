@@ -1,8 +1,8 @@
-import {chromium} from '@playwright/test';
+import {firefox} from '@playwright/test';
 import {preview} from 'astro';
 import assert from 'node:assert/strict';
 const server=await preview({server:{host:'127.0.0.1',port:4390}});
-const b=await chromium.launch({channel:'chrome'});
+const b=await firefox.launch({headless:true});
 try{
  const p=await b.newPage({viewport:{width:390,height:720},reducedMotion:'reduce'});
  const url='http://127.0.0.1:'+server.port+'/courses/calculus/?q=切线&page=3#materials';
