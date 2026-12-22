@@ -94,5 +94,22 @@
     "bytes": 673,
     "deleted": true,
     "modified": "2026-12-22T07:41:41.927Z"
+  },
+  {
+    "id": "84e1c193-70bd-479c-8488-3bc532fef435",
+    "course": "calculus",
+    "base": "",
+    "original": "期中试卷及参考答案.pdf",
+    "raw": "/uploads/b9c6cc0d-3211-4c78-8a9c-548b47d550e2.pdf",
+    "uploaded": "2026-12-22T07:43:02.380Z",
+    "bytes": 312480,
+    "modified": "2026-12-22T07:43:02.380Z",
+    "name": "期中试卷及参考答案.pdf",
+    "description": "",
+    "tags": [
+      "微积分"
+    ],
+    "purpose": "试卷",
+    "date": "2026-12-22"
   }
 ]
