@@ -1,312 +1,277 @@
 import { form, randomStream, type Point } from './figures';
+import { particleLayer } from './discs';
+import { LocalFlow } from './flow';
+import { drawSky, star, type Ink } from './sky';
 
-type Ink = {blue:string; gold:string; paper:string; pale:string};
-type Context = CanvasRenderingContext2D;
-const tau = 2 * Math.PI;
-
-// Stamp small, antialiased discs into a single pixel buffer. Precomputing the
-// footprints avoids thousands of separate Canvas paths and colour changes.
-function particleLayer(canvas:HTMLCanvasElement, ratio:number, cx:number, cy:number, ink:Ink) {
-  const {width,height}=canvas;
-  const image=new ImageData(width,height);
-  const pixels=new Uint32Array(image.data.buffer);
-  const colors=[ink.blue,ink.gold,ink.pale].map(hex=>{
-    const rgb=parseInt(hex.slice(1),16);
-    return ((rgb&255)<<16) | (rgb&0xff00) | (rgb>>>16);
-  });
-  const stamps=Array.from({length:32},(_,i)=>{
-    const r=(i+1)/4;
-    const offsets=[], opacity=[];
-    for(let y=-8;y<=8;y++) for(let x=-8;x<=8;x++) {
-      const coverage=Math.min(1,r+.47-Math.hypot(x,y));
-      if(coverage<=0) continue;
-      offsets.push(x+y*width);
-      opacity.push(Math.round(coverage*255));
-    }
-    return {offsets,opacity};
-  });
-  return {
-    clear:()=>pixels.fill(0),
-    paint:(ctx:Context)=>ctx.putImageData(image,0,0),
-    dot(x:number,y:number,r:number,color:number) {
-      const u=Math.round((x+cx)*ratio),v=Math.round((y+cy)*ratio);
-      if(u<8||v<8||u>=width-8||v>=height-8)return;
-      const start=v*width+u;
-      const {offsets,opacity}=stamps[Math.min(31,Math.max(0,Math.round(r*ratio*4)-1))];
-      for(let k=0;k<offsets.length;k++) {
-        const at=start+offsets[k];
-        if((pixels[at]>>>24)<=opacity[k]) pixels[at]=(opacity[k]<<24)|colors[color];
-      }
-    }
-  };
-}
-
-function star(ctx:Context,x:number,y:number,r:number,color:string) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(x,y-r);
-  ctx.quadraticCurveTo(x+r*.09,y-r*.08,x+r*.82,y);
-  ctx.quadraticCurveTo(x+r*.09,y+r*.08,x,y+r);
-  ctx.quadraticCurveTo(x-r*.09,y+r*.08,x-r*.82,y);
-  ctx.quadraticCurveTo(x-r*.09,y-r*.08,x,y-r);
-  ctx.fill();
-  if(r<9) return;
-  ctx.beginPath();
-  for(let j=0;j<4;j++) {
-    const a=(j+.5)*Math.PI/2;
-    ctx.moveTo(x,y);
-    ctx.lineTo(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55);
-  }
-  ctx.strokeStyle=color;
-  ctx.lineWidth=.7;
-  ctx.stroke();
-}
-
-// Fine engraved meridians and graduated arcs surrounding the moving figure.
-function drawSky(ctx:Context, w:number, h:number, scale:number, ink:Ink) {
-  const rnd=randomStream(719);
-  const s=Math.max(.58,scale);
-  ctx.save();
-  for(let i=0;i<Math.min(1350,w*h/900);i++) {
-    const x=(rnd()-.5)*w, y=(rnd()-.5)*h*.8;
-    const fade=Math.max(0,Math.min(1,(h*.38-Math.abs(y))/(h*.11)));
-    ctx.globalAlpha=(.15+rnd()*.6)*fade;
-    const color=rnd()>.55?ink.gold:ink.blue;
-    const r=(.4+Math.pow(rnd(),6)*2.3)*s;
-    if(r>1.6) star(ctx,x,y,1.8*r,color);
-    else { ctx.beginPath();ctx.arc(x,y,r*.64,0,tau);ctx.fillStyle=color;ctx.fill() }
-  }
-  if(w<700 && h>w) ctx.rotate(-.25);
-  ctx.scale(scale,scale);
-  const thin=.68/Math.min(1,scale*1.5);
-  function orbit(rx:number,ry:number,tilt:number,start:number,end:number,ticks=false) {
-    ctx.save();
-    ctx.rotate(tilt);
-    ctx.strokeStyle=ink.gold;
-    ctx.lineWidth=thin;
-    ctx.globalAlpha=ticks?.55:.42;
-    ctx.beginPath();
-    ctx.ellipse(0,0,rx,ry,0,start,end);
-    ctx.stroke();
-    if(ticks) {
-      ctx.beginPath();
-      for(let i=0;i<240;i++) {
-        const a=tau*i/240;
-        if (a<start || a>end) continue;
-        const length=i%10===0 ? 9 : i%5===0 ? 5 : 2.5;
-        ctx.moveTo(rx*Math.cos(a),ry*Math.sin(a));
-        ctx.lineTo((rx+length)*Math.cos(a),(ry+length)*Math.sin(a));
-      }
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  orbit(524,135,-.27,0,tau);
-  orbit(531,141,-.27,.1,2.6);
-  orbit(531,141,-.27,3.13,4.8);
-  if (h>w*1.55) {
-    orbit(478,478,0,.4,2.84,true);
-    orbit(478,478,0,3.48,5.95,true);
-  }
-  orbit(266,266,0,.12,2.25,true);
-  orbit(266,266,0,3.05,5.31,true);
-  ctx.setLineDash([1.3,4.2]);
-  orbit(282,282,0,0,tau);
-  orbit(410,198,.19,0,tau);
-  ctx.setLineDash([]);
-  const beacons = [
-    [-405,-115,14],[-261,-207,6],[-122,-237,9],[0,-266,16],
-    [221,148,10],[365,109,24],[490,38,7],[-240,164,8],[-510,-30,6],
-    [-318,-146,5],[426,-28,10],[106,244,7]
-  ];
-  for(const [x,y,r] of beacons) {
-    ctx.globalAlpha=.96;
-    const color = r>9 ? ink.gold : ink.blue;
-    star(ctx,x,y,r,color);
-    if(r>=14) {
-      ctx.strokeStyle=ink.gold;ctx.lineWidth=thin;ctx.globalAlpha=.7;
-      ctx.beginPath();ctx.arc(x,y,r*.62,0,tau);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(x,y-r*1.6);ctx.lineTo(x,y+r*1.6);
-      ctx.moveTo(x-r*1.4,y);ctx.lineTo(x+r*1.4,y);ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
+type Field = { points:Point[]; radius:Float32Array };
+const tau=2*Math.PI;
 
 export function mountSky(root:HTMLElement) {
   const canvas=root.querySelector<HTMLCanvasElement>('.swarm')!;
   const sky=root.querySelector<HTMLCanvasElement>('.sky')!;
+  const field=root.querySelector<HTMLCanvasElement>('.dust')!;
   const ctx=canvas.getContext('2d')!;
   const backdrop=sky.getContext('2d')!;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const pause=root.querySelector<HTMLButtonElement>('.pause')!;
   const count=innerWidth<650?7400:22600;
   const rnd=randomStream(9322);
   const seeds=Array.from({length:count},()=>({
     r:.5+Math.pow(rnd(),3)*1.66, phase:rnd()*tau,
-    jitter:rnd()**6*7, twinkle:rnd(), dx:0,dy:0,
+    jitter:rnd()**6*7, twinkle:rnd(), dx:0,dy:0,vx:0,vy:0,
   }));
-  const forms: Point[][]=[form(0,count)];
-  let figure=0, target=forms[0], origin=target, began=-2000;
-  let w=0,h=0,scale=1,cx=0,cy=0;
-  let ink:Ink;
-  let dust:ReturnType<typeof particleLayer>;
-  let active=false, paused=false, request=0,last=-100,elapsed=0;
-  let cursor=false, px=0,py=0, pulseStart=-2000, pulseX=0,pulseY=0;
-  const pause=root.querySelector<HTMLButtonElement>('.pause')!;
-  const still=()=>paused||motion.matches;
+
+  // Keep the exact seeded positions and inks. Slightly reduce the radius of
+  // overlapping discs once per formation, without a per-frame neighbour pass.
+  function prepare(index:number):Field {
+    const points=form(index,count);
+    const radius=new Float32Array(count);
+    const heads=new Int32Array(280*160).fill(-1);
+    const next=new Int32Array(count);
+    for(let i=0;i<count;i++) {
+      const p=points[i];
+      const bin=Math.floor((p.x+56)/4)+280*Math.floor((p.y+64)/4);
+      let overlap=0;
+      for(let row=bin-280;row<=bin+280;row+=280) {
+        for(let b=row-1;b<=row+1;b++){
+          for(let j=heads[b];j>=0;j=next[j]) {
+            const q=points[j],sum=seeds[i].r+seeds[j].r;
+            const d2=(p.x-q.x)**2+(p.y-q.y)**2;
+            overlap=Math.max(overlap,1-d2/(sum*sum));
+          }
+        }
+      }
+      radius[i]=seeds[i].r*(1-.16*overlap);
+      next[i]=heads[bin];heads[bin]=i;
+    }
+    return {points,radius};
+  }
+  const forms:Field[]=[prepare(0)];
+  let figure=0,target=forms[0],origin=target;
+  let w=0,h=0,cx=0,cy=0,scale=1,cos=1,sin=0;
+  let ink:Ink, dust:ReturnType<typeof particleLayer>, lights:ReturnType<typeof drawSky>;
+  const flow=new LocalFlow();
+  const glints=new Float32Array(count*4);
+  const trails=new Float32Array(24*4);
+  const dots=new Float32Array(count*4);
+  let visible=false,focused=document.hasFocus(),paused=false,dirty=true;
+  let request=0,last=-1,elapsed=0,transition=1;
+  let resizePending=true,lastDpr=0,densityCheck=0;
+  const canAnimate=()=>visible && focused && !document.hidden && !motion.matches && !paused;
+
   function schedule() {
-    if (!request && active && !document.hidden) request=requestAnimationFrame(draw);
+    if(!request && !document.hidden && (canAnimate() || (visible && dirty))) {
+      request=requestAnimationFrame(draw);
+    }
+  }
+  function sync() {
+    if(densityCheck) {clearInterval(densityCheck);densityCheck=0}
+    if(!canAnimate()) {
+      cancelAnimationFrame(request);
+      request=0;last=-1;
+      flow.reset();
+      // Some displays change scale without firing resize or resolution events.
+      // A still, visible canvas has no animation frames to detect that change.
+      if(visible && focused && !document.hidden) {
+        densityCheck=window.setInterval(()=>{
+          if(window.devicePixelRatio!==lastDpr) queueResize();
+        },800);
+      }
+    }
+    schedule();
+  }
+  function queueResize() {
+    resizePending=dirty=true;
+    schedule();
   }
   function resize() {
-    w=root.clientWidth;h=root.clientHeight;
-    const dpr=Math.min(2,Math.max(1.15,devicePixelRatio),Math.sqrt(1920000/(w*h)));
-    cx=w*.5;
-    cy=h*(w<700 && h>w ? .426 : .465);
-    scale=Math.min(w*(w<700 && h>w ? .00101 : .00081),h*(h<500 ? .0011 : .00119),1.65);
+    const box=root.getBoundingClientRect();
+    w=box.width;h=box.height;
+    const portrait=w<700 && h>w;
+    cx=w*.5;cy=h*(portrait?.426:.465);
+    scale=Math.min(w*(portrait?.00101:.00081),h*(h<500?.0011:.00119),1.65);
+    const tilt=portrait?-.36:0;
+    cos=Math.cos(tilt)*scale;sin=Math.sin(tilt)*scale;
+
+    // Browser zoom is reflected in DPR. Pinch zoom is separate. Limit only
+    // that extra magnification so it never reduces native screen resolution.
+    const native=window.devicePixelRatio||1;
+    lastDpr=native;
+    const pinch=window.visualViewport?.scale||1;
+    const ratio=Math.max(native,Math.min(native*pinch,Math.sqrt(12_000_000/(w*h))));
+    const width=Math.round(w*ratio),height=Math.round(h*ratio);
+    const sx=width/w,sy=height/h;
+    for(const layer of [canvas,sky,field]) {
+      if(layer.width!==width) layer.width=width;
+      if(layer.height!==height) layer.height=height;
+      const context=layer.getContext('2d')!;
+      context.setTransform(sx,0,0,sy,cx*sx,cy*sy);
+      context.clearRect(-cx-1,-cy-1,w+2,h+2);
+    }
     ink=document.documentElement.dataset.theme==='dark' ?
       {blue:'#c2dafa',gold:'#f5c669',paper:'#091728',pale:'#8bb1d8'} :
       {blue:'#082855',gold:'#bb882e',paper:'#fdfbf6',pale:'#44628b'};
-    for(const c of [canvas,sky]) {
-      c.width=Math.round(w*dpr); c.height=Math.round(h*dpr);
-      c.getContext('2d')!.setTransform(dpr,0,0,dpr,cx*dpr,cy*dpr);
-    }
-    drawSky(backdrop,w,h,scale,ink);
-    dust=particleLayer(canvas,dpr,cx,cy,ink);
-    schedule();
+    lights=drawSky(backdrop,w,h,scale,ink);
+    dust=particleLayer(field,scale,cx,cy,sx,sy,portrait,[ink.blue,ink.gold,ink.pale]);
+    flow.reset();
+    resizePending=false;
   }
-  function draw(now:number) {
-    request=0;
-    if(!active||document.hidden) return;
-    const frozen=still();
-    const progress=frozen?1:Math.min(1,(now-began)/1350);
-    const wave=frozen?1:Math.min(1,(now-pulseStart)/1050);
-    if(!frozen && !cursor && wave===1 && progress===1 && now-last<32) {schedule();return}
-    const dt=Math.min(48,now-last);
-    last=now;
-    if(!frozen) elapsed+=dt*.001;
-    dust.clear();
-    const mix=progress*progress*(3-2*progress), scatter=Math.sin(mix*Math.PI);
-    const tilt=w<700 && h>w ? -.36 : 0;
-    const cos=Math.cos(tilt)*scale,sin=Math.sin(tilt)*scale;
-    const size=Math.max(.58,scale);
-    const range=Math.max(70,104*scale);
-    const ease=1-Math.exp(-dt/85);
-    const lines:number[][]=[];
-    const ripples=wave<1;
-    const radius=wave*Math.min(w*.66,525);
-    const waveHeight=45*(1-wave);
-    const glints:number[][]=[];
-    const time=elapsed*.66;
-    for(let i=0;i<count;i++){
-      const p=target[i], seed=seeds[i];
-      const a=seed.phase+time;
-      const x0=origin[i].x+(p.x-origin[i].x)*mix-500;
-      const y0=origin[i].y+(p.y-origin[i].y)*mix-250;
-      const drift=frozen?0:seed.jitter+1.25;
-      const swirl=drift+scatter*(seed.twinkle*94+14);
-      const fx=x0+Math.cos(a)*swirl;
-      const fy=y0+Math.sin(a)*swirl+(frozen?0:Math.sin(time+x0*.006)*5);
-      let x=fx*cos-fy*sin,y=fy*cos+fx*sin;
-      let glow=0,dx=0,dy=0;
-      if(cursor) {
-        const vx=x-px,vy=y-py,d2=vx*vx+vy*vy;
-        if(d2<range*range) {
-          const d=Math.sqrt(d2)+.001;
-          glow=(1-d/range)**2;
-          const force=range*.5*glow/d;
-          dx=(vx-vy*.35)*force;dy=(vy+vx*.35)*force;
-        }
-      }
-      if(ripples) {
-        const vx=x-pulseX,vy=y-pulseY,d=Math.sqrt(vx*vx+vy*vy)+.01;
-        const q=Math.max(0,1-Math.abs(d-radius)/65);
-        const force=q*q*waveHeight/d;
-        dx+=vx*force;dy+=vy*force;
-        glow+=q;
-      }
-      if (!frozen) {
-        seed.dx+=(dx-seed.dx)*ease;seed.dy+=(dy-seed.dy)*ease;
-        x+=seed.dx;y+=seed.dy;
-      }
-      const light=frozen?1:.96+.14*Math.sin(a*2+time);
-      const r=seed.r*size*(light+glow*.9);
-      const highlight=seed.twinkle>.99;
-      const color=p.gold||glow>.15 ? 1 : seed.twinkle<.18?2:0;
-      const beacon=i<(figure===0?21:25);
-      if(highlight||beacon) {
-        glints.push([x,y,beacon ? (i%5===4?15:6+seed.r*2)*size : r*3.7,p.gold||beacon?1:0]);
-        if(beacon) lines.push([x,y]);
-      } else {
-        dust.dot(x,y,r,color);
-      }
-    }
-    dust.paint(ctx);
-    // Nearest neighbours trace small constellations within the silhouette.
-    ctx.globalAlpha=.68;
-    ctx.lineWidth=1;
+
+  // The first glints are the same landmark stars used for constellation lines.
+  function drawAccents(n:number,landmarks:number,size:number,trailCount:number) {
+    ctx.lineWidth=.85;
     ctx.strokeStyle=ink.gold;
-    ctx.beginPath();
-    for(let i=0;i<lines.length;i++) {
-      const [x,y]=lines[i];
-      let nearest=-1;
-      let distance=(130*scale)**2;
-      for(let j=i+1;j<lines.length;j++) {
-        const [u,v]=lines[j];
-        const d=(x-u)**2+(y-v)**2;
+    for(let i=0;i<landmarks;i++) {
+      const k=i*4,x=glints[k],y=glints[k+1];
+      let nearest=-1,distance=(130*scale)**2;
+      for(let j=k+4;j<landmarks*4;j+=4) {
+        const d=(x-glints[j])**2+(y-glints[j+1])**2;
         if(d<distance) {nearest=j;distance=d}
       }
-      if(nearest>=0) {ctx.moveTo(x,y);ctx.lineTo(lines[nearest][0],lines[nearest][1])}
+      if(nearest>=0) {
+        ctx.globalAlpha=.35+.095*Math.sin(elapsed*(.55+i*.032)+i);
+        ctx.beginPath();ctx.moveTo(x,y);
+        ctx.lineTo(glints[nearest],glints[nearest+1]);ctx.stroke();
+      }
     }
-    ctx.stroke();ctx.globalAlpha=1;
-    for(const [x,y,r,gold] of glints) {
+    ctx.globalAlpha=1;
+    for(let i=0;i<n;i+=4) {
+      const x=glints[i],y=glints[i+1],r=glints[i+2];
       if(r>4*size) {
         ctx.fillStyle=ink.paper;ctx.beginPath();ctx.arc(x,y,r*.68,0,tau);ctx.fill();
       }
-      star(ctx,x,y,r,gold?ink.gold:ink.blue);
+      star(ctx,x,y,r,glints[i+3]?ink.gold:ink.blue);
     }
-    if(cursor||ripples) {
-      const x=ripples?pulseX:px,y=ripples?pulseY:py;
-      ctx.strokeStyle=ink.gold;ctx.lineWidth=.9;
-      ctx.globalAlpha=ripples?1-wave:.8;
-      ctx.beginPath();ctx.arc(x,y,ripples?radius:16,0,tau);ctx.stroke();
-      star(ctx,x,y,9,ink.gold);
-      ctx.globalAlpha=1;
+    ctx.fillStyle=ink.gold;
+    for(let i=0;i<trailCount;i+=4) {
+      const x=trails[i],y=trails[i+1],u=trails[i+2],v=trails[i+3];
+      for(let j=1;j<=3;j++){
+        ctx.globalAlpha=(4-j)*.13;
+        ctx.beginPath();ctx.arc(x-u*j,y-v*j,(1.3-.24*j)*size,0,tau);ctx.fill();
+      }
     }
-    if(!frozen) schedule();
+    ctx.globalAlpha=1;
+    flow.marker(ctx,ink.gold);
   }
-  function pointer(e:PointerEvent) {
-    const bounds=canvas.getBoundingClientRect();
-    px=e.clientX-bounds.left-cx;py=e.clientY-bounds.top-cy;
-    cursor=e.target===canvas;
-    schedule();
+
+  function draw(now:number) {
+    request=0;
+    const running=canAnimate();
+    if(!visible || document.hidden || (!dirty && !running))return;
+    if(lastDpr!==window.devicePixelRatio) resizePending=dirty=true;
+    if(resizePending) resize();
+    const delta=last<0?0:now-last;
+    // Low idle cadence, faster only during direct interaction and morphs.
+    if(!dirty && last>=0 && delta<(transition<1||flow.active?10:31)) {
+      schedule();return;
+    }
+    const dt=running?Math.max(0,Math.min(.05,delta*.001)):0;
+    last=running?now:-1;
+    const full=dirty || transition<1;
+    elapsed+=dt;
+    transition=Math.min(1,transition+dt/1.35);
+    flow.advance(dt,scale);
+    const mix=transition*transition*(3-2*transition),scatter=transition<1?Math.sin(mix*Math.PI):0;
+    const size=Math.max(.58,scale),time=elapsed*.66;
+    const landmarks=figure===0?21:25;
+    const reduced=motion.matches;
+    let n=0,trailCount=0,dotCount=0;
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    ctx.clearRect(-cx-1,-cy-1,w+2,h+2);
+    for(let i=0;i<count;i++){
+      const p=target.points[i],seed=seeds[i];
+      const beacon=i<landmarks;
+      const glint=seed.twinkle>.99 || beacon;
+      const x0=origin.points[i].x+(p.x-origin.points[i].x)*mix-500;
+      const y0=origin.points[i].y+(p.y-origin.points[i].y)*mix-250;
+      const a=seed.phase+time*(.64+.5*seed.twinkle);
+      const drift=reduced||!glint?0:seed.jitter*.32+.37;
+      const swirl=drift+scatter*(seed.twinkle*94+14);
+      const fx=swirl===0?x0:x0+Math.cos(a)*swirl;
+      const fy=swirl===0?y0:y0+Math.sin(a)*swirl;
+      let x=fx*cos-fy*sin,y=fy*cos+fx*sin;
+      const oldX=seed.dx,oldY=seed.dy;
+      if(running)flow.displace(seed,x,y);
+      if(!full && !glint && (oldX!==seed.dx || oldY!==seed.dy)) {
+        left=Math.min(left,x+oldX,x+seed.dx);right=Math.max(right,x+oldX,x+seed.dx);
+        top=Math.min(top,y+oldY,y+seed.dy);bottom=Math.max(bottom,y+oldY,y+seed.dy);
+      }
+      if(!reduced) {x+=seed.dx;y+=seed.dy}
+      const light=reduced||!glint?1:1+.064*Math.sin(a*2+time);
+      const r=(origin.radius[i]+(target.radius[i]-origin.radius[i])*mix)*size*light;
+      if(glint) {
+        glints[n++]=x;glints[n++]=y;
+        glints[n++]=beacon?(i%5===4?15:6+seed.r*2)*size*light:r*3.7;
+        glints[n++]=p.gold||beacon?1:0;
+      } else {
+        dots[dotCount++]=x;dots[dotCount++]=y;dots[dotCount++]=r;
+        dots[dotCount++]=p.gold?1:seed.twinkle<.18?2:0;
+        if(p.gold && i%7===0 && trailCount<trails.length && !reduced &&
+            seed.vx*seed.vx+seed.vy*seed.vy>580) {
+          trails[trailCount++]=x;trails[trailCount++]=y;
+          trails[trailCount++]=seed.vx*.044;trails[trailCount++]=seed.vy*.044;
+        }
+      }
+    }
+    // Include both ends of each displacement and the full footprint of any
+    // neighbouring disc crossing the dirty rectangle. The resting field is cached.
+    if(full) {left=top=-Infinity;right=bottom=Infinity}
+    const pad=2.2*size+2;
+    if(left<=right && dust.begin(left-pad,top-pad,right+pad,bottom+pad)) {
+      for(let i=0;i<dotCount;i+=4){
+        const x=dots[i],y=dots[i+1];
+        if(x>=left-pad*2 && x<=right+pad*2 && y>=top-pad*2 && y<=bottom+pad*2)
+          dust.dot(x,y,dots[i+2],dots[i+3]);
+      }
+      dust.paint();
+    }
+    lights(ctx,elapsed);
+    drawAccents(n,landmarks,size,trailCount);
+    dirty=false;
+    if(running)schedule();
   }
-  canvas.addEventListener('pointermove',pointer);
-  canvas.addEventListener('pointerdown',e=>{
-    pointer(e);pulseStart=performance.now();pulseX=px;pulseY=py;
-  });
-  const leave=()=>{cursor=false;schedule()};
+
+  function pointer(event:PointerEvent) {
+    if(!event.isPrimary || !canAnimate())return;
+    flow.point(event.offsetX-cx,event.offsetY-cy,event.type==='pointerdown');
+  }
+  const leave=()=>flow.leave();
+  canvas.addEventListener('pointermove',pointer,{passive:true});
+  canvas.addEventListener('pointerdown',pointer,{passive:true});
   canvas.addEventListener('pointerleave',leave);
   canvas.addEventListener('pointercancel',leave);
-  canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse') leave()});
-  function togglePause() {
+  canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')leave()});
+  window.addEventListener('scroll',leave,{passive:true});
+  window.addEventListener('blur',()=>{focused=false;sync()});
+  window.addEventListener('focus',()=>{focused=true;sync()});
+  document.addEventListener('visibilitychange',()=>{focused=document.hasFocus();sync()});
+  function updatePause() {
     pause.hidden=motion.matches;
     pause.setAttribute('aria-label',paused?'Play animation':'Pause animation');
     pause.dataset.paused=String(paused);
-    schedule();
+    sync();
   }
-  pause.onclick=()=>{paused=!paused;togglePause()};
-  motion.addEventListener('change',togglePause);
-  togglePause();
-  new ResizeObserver(resize).observe(root);
-  new MutationObserver(resize).observe(document.documentElement,{attributeFilter:['data-theme']});
-  new IntersectionObserver(entries=>{active=entries[0].isIntersecting;schedule()}).observe(root);
-  document.addEventListener('visibilitychange',schedule);
-  resize();
+  pause.onclick=()=>{paused=!paused;updatePause()};
+  motion.addEventListener('change',()=>{
+    for(const p of seeds) p.dx=p.dy=p.vx=p.vy=0;
+    transition=1;dirty=true;updatePause();
+  });
+  const sizes=new ResizeObserver(queueResize);
+  if('devicePixelContentBoxSize' in ResizeObserverEntry.prototype) {
+    sizes.observe(root,{box:'device-pixel-content-box'});
+  } else sizes.observe(root);
+  window.addEventListener('resize',queueResize);
+  new MutationObserver(queueResize).observe(document.documentElement,{attributeFilter:['data-theme']});
+  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()}).observe(root);
+  window.visualViewport?.addEventListener('resize',queueResize);
+  updatePause();
   return (index:number)=>{
     if(index===figure)return;
+    forms[index]??=prepare(index);
     figure=index;
-    forms[index]??=form(index,count);
-    origin=target;target=forms[index];began=still()?-2000:performance.now();
+    origin=target;target=forms[index];
+    transition=canAnimate()?0:1;
+    dirty=true;
     schedule();
   };
 }

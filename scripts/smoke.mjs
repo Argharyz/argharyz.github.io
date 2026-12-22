@@ -25,7 +25,7 @@ try {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url+' overflows at '+width);
     };
     await visit('/');
-    await page.waitForFunction(()=>document.querySelector('canvas.swarm')?.width >= innerWidth);
+    await page.waitForFunction(()=>document.querySelector('canvas.dust')?.width === Math.round(innerWidth * devicePixelRatio));
     const shoot = suffix => page.screenshot({path:'.local/atlas-'+width+suffix+'.jpg',quality:92});
     await shoot('');
     assert.equal(await page.locator('img,picture').count(),0);
@@ -41,7 +41,7 @@ try {
       await page.getByLabel('Next formation').click();
       await page.emulateMedia({reducedMotion:'no-preference'});
       await page.getByLabel('Pause animation').waitFor();
-      const surface = () => page.locator('.swarm').evaluate(c=>new Promise(resolve=>requestAnimationFrame(()=>{
+      const surface = (layer='.dust') => page.locator(layer).evaluate(c=>new Promise(resolve=>requestAnimationFrame(()=>{
         const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
         let sum=0;
         for(let i=3;i<pixels.length;i+=4) sum+=pixels[i];
@@ -56,9 +56,9 @@ try {
       await shoot('-interaction');
       await page.getByLabel('Pause animation').click();
       await page.getByLabel('Play animation').waitFor();
-      const paused=await surface();
+      const paused=await surface('.swarm');
       await page.waitForTimeout(125);
-      assert.equal(paused,await surface(),'paused animation should remain still');
+      assert.equal(paused,await surface('.swarm'),'paused animation should remain still');
       await page.getByLabel('Play animation').click();
       await page.emulateMedia({reducedMotion:'reduce'});
       await page.locator('.enter').click();
