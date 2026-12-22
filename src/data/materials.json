@@ -337,5 +337,22 @@
     ],
     "purpose": "讲义",
     "date": "2026-12-22"
+  },
+  {
+    "id": "a9d4de32-3f02-4e3c-bf1a-b1a7fa1a894a",
+    "course": "college-english",
+    "base": "",
+    "original": "通用学术英语听说 I-听力判断-答案.docx",
+    "raw": "/uploads/3574690c-0ecb-444b-8833-d4be5e9e2944.docx",
+    "uploaded": "2026-12-22T11:55:52.916Z",
+    "bytes": 12562,
+    "modified": "2026-12-22T11:55:52.916Z",
+    "name": "通用学术英语听说 I-听力判断-答案.docx",
+    "description": "",
+    "tags": [
+      "英语"
+    ],
+    "purpose": "参考答案",
+    "date": "2026-12-22"
   }
 ]
