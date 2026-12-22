@@ -54,10 +54,10 @@ export function mountSky(root:HTMLElement) {
   const glints=new Float32Array(count*4);
   const trails=new Float32Array(24*4);
   const dots=new Float32Array(count*4);
-  let visible=false,focused=document.hasFocus(),paused=false,dirty=true;
+  let visible=false,focused=true,paused=false,reduced=motion.matches,dirty=true;
   let request=0,last=-1,elapsed=0,transition=1;
   let resizePending=true,lastDpr=0,densityCheck=0;
-  const canAnimate=()=>visible && focused && !document.hidden && !motion.matches && !paused;
+  const canAnimate=()=>visible && focused && !document.hidden && !reduced && !paused;
 
   function schedule() {
     if(!request && !document.hidden && (canAnimate() || (visible && dirty))) {
@@ -154,6 +154,7 @@ export function mountSky(root:HTMLElement) {
     flow.marker(ctx,ink.gold);
   }
 
+  let prevLeft=Infinity,prevTop=Infinity,prevRight=-Infinity,prevBottom=-Infinity;
   function draw(now:number) {
     request=0;
     const running=canAnimate();
@@ -167,15 +168,14 @@ export function mountSky(root:HTMLElement) {
     }
     const dt=running?Math.max(0,Math.min(.05,delta*.001)):0;
     last=running?now:-1;
-    const full=dirty || transition<1;
     elapsed+=dt;
     transition=Math.min(1,transition+dt/1.35);
     flow.advance(dt,scale);
     const mix=transition*transition*(3-2*transition),scatter=transition<1?Math.sin(mix*Math.PI):0;
     const size=Math.max(.58,scale),time=elapsed*.66;
     const landmarks=figure===0?21:25;
-    const reduced=motion.matches;
     let n=0,trailCount=0,dotCount=0;
+    // Clear the previous footprint too, including the last frame of a morph.
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
     ctx.clearRect(-cx-1,-cy-1,w+2,h+2);
     for(let i=0;i<count;i++){
@@ -185,17 +185,13 @@ export function mountSky(root:HTMLElement) {
       const x0=origin.points[i].x+(p.x-origin.points[i].x)*mix-500;
       const y0=origin.points[i].y+(p.y-origin.points[i].y)*mix-250;
       const a=seed.phase+time*(.64+.5*seed.twinkle);
-      const drift=reduced||!glint?0:seed.jitter*.32+.37;
+      // Each disc orbits its original seeded position, independent of pointer forces.
+      const drift=reduced?0:glint?seed.jitter*.32+.37:.68+seed.jitter*.28;
       const swirl=drift+scatter*(seed.twinkle*94+14);
       const fx=swirl===0?x0:x0+Math.cos(a)*swirl;
       const fy=swirl===0?y0:y0+Math.sin(a)*swirl;
       let x=fx*cos-fy*sin,y=fy*cos+fx*sin;
-      const oldX=seed.dx,oldY=seed.dy;
       if(running)flow.displace(seed,x,y);
-      if(!full && !glint && (oldX!==seed.dx || oldY!==seed.dy)) {
-        left=Math.min(left,x+oldX,x+seed.dx);right=Math.max(right,x+oldX,x+seed.dx);
-        top=Math.min(top,y+oldY,y+seed.dy);bottom=Math.max(bottom,y+oldY,y+seed.dy);
-      }
       if(!reduced) {x+=seed.dx;y+=seed.dy}
       const light=reduced||!glint?1:1+.064*Math.sin(a*2+time);
       const r=(origin.radius[i]+(target.radius[i]-origin.radius[i])*mix)*size*light;
@@ -204,6 +200,8 @@ export function mountSky(root:HTMLElement) {
         glints[n++]=beacon?(i%5===4?15:6+seed.r*2)*size*light:r*3.7;
         glints[n++]=p.gold||beacon?1:0;
       } else {
+        left=Math.min(left,x);right=Math.max(right,x);
+        top=Math.min(top,y);bottom=Math.max(bottom,y);
         dots[dotCount++]=x;dots[dotCount++]=y;dots[dotCount++]=r;
         dots[dotCount++]=p.gold?1:seed.twinkle<.18?2:0;
         if(p.gold && i%7===0 && trailCount<trails.length && !reduced &&
@@ -213,18 +211,13 @@ export function mountSky(root:HTMLElement) {
         }
       }
     }
-    // Include both ends of each displacement and the full footprint of any
-    // neighbouring disc crossing the dirty rectangle. The resting field is cached.
-    if(full) {left=top=-Infinity;right=bottom=Infinity}
     const pad=2.2*size+2;
-    if(left<=right && dust.begin(left-pad,top-pad,right+pad,bottom+pad)) {
-      for(let i=0;i<dotCount;i+=4){
-        const x=dots[i],y=dots[i+1];
-        if(x>=left-pad*2 && x<=right+pad*2 && y>=top-pad*2 && y<=bottom+pad*2)
-          dust.dot(x,y,dots[i+2],dots[i+3]);
-      }
+    if(dust.begin(Math.min(left,prevLeft)-pad,Math.min(top,prevTop)-pad,
+                  Math.max(right,prevRight)+pad,Math.max(bottom,prevBottom)+pad)) {
+      for(let i=0;i<dotCount;i+=4) dust.dot(dots[i],dots[i+1],dots[i+2],dots[i+3]);
       dust.paint();
     }
+    prevLeft=left;prevTop=top;prevRight=right;prevBottom=bottom;
     lights(ctx,elapsed);
     drawAccents(n,landmarks,size,trailCount);
     dirty=false;
@@ -244,15 +237,27 @@ export function mountSky(root:HTMLElement) {
   window.addEventListener('scroll',leave,{passive:true});
   window.addEventListener('blur',()=>{focused=false;sync()});
   window.addEventListener('focus',()=>{focused=true;sync()});
-  document.addEventListener('visibilitychange',()=>{focused=document.hasFocus();sync()});
-  function updatePause() {
-    pause.hidden=motion.matches;
-    pause.setAttribute('aria-label',paused?'Play animation':'Pause animation');
-    pause.dataset.paused=String(paused);
+  // A visible tab may load or return from the back/forward cache before focus.
+  function resumeVisible() {
+    if(!document.hidden)focused=true;
     sync();
   }
-  pause.onclick=()=>{paused=!paused;updatePause()};
+  document.addEventListener('visibilitychange',resumeVisible);
+  window.addEventListener('pageshow',resumeVisible);
+  function updatePause() {
+    pause.hidden=false;
+    const stopped=paused || reduced;
+    pause.setAttribute('aria-label',stopped?'Play animation':'Pause animation');
+    pause.dataset.paused=String(stopped);
+    sync();
+  }
+  pause.onclick=()=>{
+    paused=!(paused || reduced);
+    reduced=false;
+    updatePause();
+  };
   motion.addEventListener('change',()=>{
+    reduced=motion.matches;
     for(const p of seeds) p.dx=p.dy=p.vx=p.vy=0;
     transition=1;dirty=true;updatePause();
   });
@@ -262,7 +267,7 @@ export function mountSky(root:HTMLElement) {
   } else sizes.observe(root);
   window.addEventListener('resize',queueResize);
   new MutationObserver(queueResize).observe(document.documentElement,{attributeFilter:['data-theme']});
-  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()}).observe(root);
+  new IntersectionObserver(entries=>{visible=entries[entries.length-1].isIntersecting;sync()}).observe(root);
   window.visualViewport?.addEventListener('resize',queueResize);
   updatePause();
   return (index:number)=>{
