@@ -32,7 +32,7 @@
 .caption i { width: 40px; height:1px; background:var(--gold) }
 .controls button { border: 1px solid var(--line); border-radius:50%; color:var(--ink) }
 .controls button:hover { background:var(--ink); color:var(--base) }
-.controls button:first-child svg { transform:rotate(180deg) }
+.swarm:focus-visible { outline-offset:-5px;outline-color:var(--gold) }
 .controls button svg { width:19px }
 .controls .pause { border-color:transparent; width:36px }
 .pause[data-paused=true] .bars,.pause:not([data-paused=true]) .play { display:none }

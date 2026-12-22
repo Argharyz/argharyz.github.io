@@ -2,7 +2,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const materials=new Set();
-const pages = ['index.html','courses/index.html','disciplines/index.html','library/index.html','journal/index.html','about/index.html'];
+const pages = ['index.html','courses/index.html','disciplines/index.html','about/index.html'];
+for(const name of ['mathematics','computer-science','languages','philosophy','natural-sciences','general-education'])pages.push('disciplines/'+name+'/index.html');
 for(const file of await readdir('src/data/courses')){
   if(!/^[a-z0-9-]+\.json$/.test(file))continue;
   const course=JSON.parse(await readFile('src/data/courses/'+file,'utf8'));

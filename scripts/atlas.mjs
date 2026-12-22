@@ -26,8 +26,7 @@ try{
    await page.locator('a[href="/disciplines/"]').filter({hasText:'Explore the atlas'}).click();
    await shot(width+'-subjects');
    await page.locator('.fields a').first().click();
-   await page.waitForURL('**/courses/?subject=mathematics');
-   await page.waitForFunction(()=>document.querySelector('select').value==='mathematics');
+   await page.waitForURL('**/disciplines/mathematics/');
    await shot(width+'-courses');
    await page.locator('.course:visible').first().click();
    await shot(width+'-detail');
@@ -43,21 +42,20 @@ try{
  const visited=new Set();
  for(const url of subjects){
    await page.goto('/disciplines/');
-   const key=new URL(url).searchParams.get('subject');
-   await page.locator('.fields a[href$="='+key+'"]').click();
-   await page.waitForFunction(k=>document.querySelector('select').value===k,key);
-   const items=await page.locator('.course:visible').evaluateAll(links=>links.map(a=>[a.pathname,a.dataset.subject,a.querySelector('h2').textContent]));
-   assert(items.length>0);
-   for(const [path,subject,title] of items){
-     assert.equal(subject,key);
+   await page.locator('.fields a[href="'+new URL(url).pathname+'"]').click();
+   assert(await page.locator('.course-intro p').innerText());
+   const links=await page.locator('.catalogue a').evaluateAll(as=>as.map(a=>a.pathname));
+   if(!links.length)assert(url.endsWith('/general-education/'));
+   for(const path of links){
      await page.locator('.catalogue a[href="'+path+'"]').click();
-     assert.equal(await page.locator('h1').textContent(),title);
+     await page.waitForURL('**'+path);
      assert.equal(await page.locator('.file-tabs button').count(),4);
+     assert(await page.locator('.file-mast p').innerText());
      visited.add(path);
      await page.goBack();
-     await page.waitForFunction(k=>document.querySelector('select').value===k,key);
    }
  }
+ assert.equal(visited.size,6);
  await page.goto('/courses/');
  const visible=()=>page.locator('.course:visible').count();
  assert.equal(visited.size,await visible());

@@ -55,9 +55,6 @@ const hash=[...id].reduce((v,c)=>v+c.charCodeAt(0),0);
     </>:id==='college-english'? <>
       <path d="M-45 49 38-36M-26 30Q-37-37 48-53Q50 26-26 30Z"/>
       {[-14,1,16].map(x=><path transform={'translate('+x+' '+(-x)+')'} d="M0-21V0H21" stroke="var(--gold)"/>)}
-    </>:id==='perspective'? <>
-      {[15,31,48].map(r=><rect x={-r} y={-r} width={2*r} height={2*r}/>)}
-      <path stroke="var(--gold)" d="M-48-48 48 48M48-48-48 48"/>
     </>:turns(3+hash%6).map(a=><ellipse transform={'rotate('+(a+hash%90)+')'} ry="48" rx="18" cy="-9"/>)}
   </g>
 </svg>

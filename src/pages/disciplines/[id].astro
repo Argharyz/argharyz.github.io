@@ -1,0 +1,25 @@
+---
+import Archive from '../../layouts/Archive.astro';
+import Seal from '../../components/Seal.astro';
+import Icon from '../../components/Icon.astro';
+import {courses,disciplines} from '../../data/catalog';
+export function getStaticPaths(){
+  return disciplines.map(d=>({params:{id:d.id},props:{d}}));
+}
+const {d}=Astro.props;
+const entries=courses.filter(c=>c.subject===d.id);
+---
+<Archive title={d.name} description={d.intro}>
+  <div class="wrap atlas-page">
+    <nav class="crumb"><a href="/disciplines/">← Disciplines</a></nav>
+    <div class="course-intro"><div><h1>{d.name}</h1><p>{d.intro}</p></div><Seal id={d.id}/></div>
+    <small>Courses</small>
+    <div class="catalogue">
+      {entries.map(c=><a class="course" href={c.href}><Seal id={c.slug}/>
+        <div><h2>{c.title}</h2><span lang="zh-CN">{c.zh}</span><p>{c.summary}</p></div>
+        <span class="more">Materials <Icon name="arrow"/></span>
+      </a>)}
+      {!entries.length && <p class="notice">No courses available yet.</p>}
+    </div>
+  </div>
+</Archive>

@@ -28,8 +28,16 @@ export const courses = Object.entries(source).flatMap(([path,data])=>{
 }).sort((a,b)=>['Current','Planned','Archived'].indexOf(a.status)-['Current','Planned','Archived'].indexOf(b.status) || a.title.localeCompare(b.title));
 
 export type Course = typeof courses[number];
+const introductions:Record<string,string>={
+  mathematics:'Explore limits, linear maps and the arguments that connect geometry with algebra.',
+  'computer-science':'Study how problems become algorithms, from an initial representation to a proof of correctness.',
+  languages:'Read academic prose closely and practise building clear arguments in another language.',
+  philosophy:'Follow questions of justice, knowledge and the good life through close readings of philosophical texts.',
+  'natural-sciences':'Connect physical models with observations of stars, galaxies and the changing universe.',
+  'general-education':'Explore questions shared by the arts, sciences and society through interdisciplinary study.'
+};
 export const disciplines=Object.entries(subjects).map(([id,name])=>({
-  id,name,href:'/courses/?subject='+id,count:courses.filter(c=>c.subject===id).length
+  id,name,intro:introductions[id],href:'/disciplines/'+id+'/',count:courses.filter(c=>c.subject===id).length
 }));
 export const current=courses.filter(c=>c.status==='Current');
 export const recent=[...courses].sort((a,b)=>b.updated.localeCompare(a.updated)).slice(0,3);

@@ -3,7 +3,7 @@ import { particleLayer } from './discs';
 import { LocalFlow } from './flow';
 import { drawSky, star, type Ink } from './sky';
 
-type Field = { points:Point[]; radius:Float32Array };
+type Field = { points:Point[]; mask:Uint8Array; radius:Float32Array };
 const tau=2*Math.PI;
 
 export function mountSky(root:HTMLElement) {
@@ -24,7 +24,7 @@ export function mountSky(root:HTMLElement) {
   // Keep the exact seeded positions and inks. Slightly reduce the radius of
   // overlapping discs once per formation, without a per-frame neighbour pass.
   function prepare(index:number):Field {
-    const points=form(index,count);
+    const {points,mask}=form(index,count);
     const radius=new Float32Array(count);
     const heads=new Int32Array(280*160).fill(-1);
     const next=new Int32Array(count);
@@ -44,7 +44,7 @@ export function mountSky(root:HTMLElement) {
       radius[i]=seeds[i].r*(1-.16*overlap);
       next[i]=heads[bin];heads[bin]=i;
     }
-    return {points,radius};
+    return {points,mask,radius};
   }
   const forms:Field[]=[prepare(0)];
   let figure=0,target=forms[0],origin=target;
@@ -169,10 +169,10 @@ export function mountSky(root:HTMLElement) {
     const dt=running?Math.max(0,Math.min(.05,delta*.001)):0;
     last=running?now:-1;
     elapsed+=dt;
-    transition=Math.min(1,transition+dt/1.35);
+    transition=Math.min(1,transition+dt/1.0);
     flow.advance(dt,scale);
     const mix=transition*transition*(3-2*transition),scatter=transition<1?Math.sin(mix*Math.PI):0;
-    const size=Math.max(.58,scale),time=elapsed*.66;
+    const size=Math.max(.58,scale),time=elapsed*.99;
     const landmarks=figure===0?21:25;
     let n=0,trailCount=0,dotCount=0;
     // Clear the previous footprint too, including the last frame of a morph.
@@ -186,7 +186,7 @@ export function mountSky(root:HTMLElement) {
       const y0=origin.points[i].y+(p.y-origin.points[i].y)*mix-250;
       const a=seed.phase+time*(.64+.5*seed.twinkle);
       // Each disc orbits its original seeded position, independent of pointer forces.
-      const drift=reduced?0:glint?seed.jitter*.32+.37:.68+seed.jitter*.28;
+      const drift=reduced?0:1.7*(glint?seed.jitter*.32+.37:.68+seed.jitter*.28);
       const swirl=drift+scatter*(seed.twinkle*94+14);
       const fx=swirl===0?x0:x0+Math.cos(a)*swirl;
       const fy=swirl===0?y0:y0+Math.sin(a)*swirl;
@@ -228,7 +228,27 @@ export function mountSky(root:HTMLElement) {
     if(!event.isPrimary || !canAnimate())return;
     flow.point(event.offsetX-cx,event.offsetY-cy,event.type==='pointerdown');
   }
-  const leave=()=>flow.leave();
+  // Invert the exact portrait rotation and scale into the original silhouette.
+  function hit(e:PointerEvent){
+    const x=e.offsetX-cx,y=e.offsetY-cy;
+    const u=Math.floor(500+(x*cos+y*sin)/(scale*scale));
+    const v=Math.floor(250+(y*cos-x*sin)/(scale*scale));
+    return u>=0 && u<1000 && v>=0 && v<500 && target.mask[v*1000+u]>0;
+  }
+  let pressed=-1,startX=0,startY=0;
+  canvas.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||!hit(e))return;
+    pressed=e.pointerId;startX=e.clientX;startY=e.clientY;
+  });
+  canvas.addEventListener('pointermove',e=>{
+    canvas.style.cursor=hit(e)?'pointer':'';
+    if((e.clientX-startX)**2+(e.clientY-startY)**2>64)pressed=-1;
+  },{passive:true});
+  canvas.addEventListener('pointerup',e=>{
+    if(e.pointerId===pressed && e.button===0 && hit(e))canvas.dispatchEvent(new Event('advance'));
+    pressed=-1;
+  });
+  const leave=()=>{pressed=-1;flow.leave()};
   canvas.addEventListener('pointermove',pointer,{passive:true});
   canvas.addEventListener('pointerdown',pointer,{passive:true});
   canvas.addEventListener('pointerleave',leave);
@@ -271,12 +291,13 @@ export function mountSky(root:HTMLElement) {
   window.visualViewport?.addEventListener('resize',queueResize);
   updatePause();
   return (index:number)=>{
-    if(index===figure)return;
+    if(index===figure || (transition<1 && canAnimate()))return false;
     forms[index]??=prepare(index);
     figure=index;
     origin=target;target=forms[index];
     transition=canAnimate()?0:1;
     dirty=true;
     schedule();
+    return true;
   };
 }

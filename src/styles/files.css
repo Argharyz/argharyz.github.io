@@ -52,3 +52,5 @@
  #tools button{width:34px}
 }
 .archive-files [hidden]{display:none!important}
+.file-mast p{margin-top:1rem}
+@media(max-width:520px){.file-tabs button{letter-spacing:0;font-size:clamp(.72rem,3.3vw,.9rem)}.file-mast{align-items:flex-start}.file-mast .seal{margin-top:2rem}}

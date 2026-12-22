@@ -15,7 +15,7 @@ import Icon from './Icon.astro';
     Argharyz
   </a>
   <nav id="navigation" aria-label="Main">
-    {navigation.map(page => <a href={page.href} aria-current={(Astro.url.pathname === page.href || (page.name==='Courses' && /^\/(courses|disciplines)\//.test(Astro.url.pathname))) ? 'page' : undefined}>{page.name}</a>)}
+    {navigation.map(page => <a href={page.href} aria-current={(Astro.url.pathname === page.href || (page.name==='Disciplines' && /^\/(courses|disciplines)\//.test(Astro.url.pathname))) ? 'page' : undefined}>{page.name}</a>)}
   </nav>
   <div class="tools">
     <button aria-label="Find a page or title" id="find"><Icon name="search" /></button>

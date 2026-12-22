@@ -14,16 +14,16 @@ const files=(await listFiles(c)).sort((a,b)=>b.updated.localeCompare(a.updated))
 <Archive title={c.title} description={c.title+' · Academic file archive'}>
   <div class="wrap archive-files">
     <nav class="crumb" aria-label="Breadcrumb">
-      <a href="/courses/">Courses</a> / <a href={'/courses/?subject='+c.subject}>{subjects[c.subject]}</a>
+      <a href="/disciplines/">Disciplines</a> / <a href={'/disciplines/'+c.subject+'/'}>{subjects[c.subject]}</a>
     </nav>
     <div class="file-mast">
-      <div><small>Academic file archive</small><h1>{c.title}</h1><span lang="zh-CN">{c.zh}</span></div>
+      <div><small>Academic file archive</small><h1>{c.title}</h1><span lang="zh-CN">{c.zh}</span><p class="notice">{c.summary}</p></div>
       <Seal id={c.slug}/>
     </div>
     <section id="materials" lang="zh-Hans" aria-label="课程资料">
       <div class="file-controls">
         <div class="file-tabs" role="group" aria-label="资料分类">
-          {categories.map((cat,i)=><button aria-pressed={i===0}>{cat}</button>)}
+          {categories.map((cat,i)=><button data-filter={cat} aria-pressed={i===0}>{['All','Notes','Exercises','Other Materials'][i]}</button>)}
         </div>
         <select aria-label="排序方式" id="order">
           <option value="recent">更新日期 ↓</option><option value="oldest">更新日期 ↑</option>
@@ -56,7 +56,7 @@ const files=(await listFiles(c)).sort((a,b)=>b.updated.localeCompare(a.updated))
   const empty=document.querySelector<HTMLElement>('.empty')!;
   tabs.forEach((tab,index)=>tab.onclick=()=>{
     tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)));
-    for(const row of rows)row.hidden=index!==0 && row.dataset.category!==tab.textContent;
+    for(const row of rows)row.hidden=index!==0 && row.dataset.category!==tab.dataset.filter;
     empty.hidden=rows.some(r=>!r.hidden);
   });
   const order=document.querySelector<HTMLSelectElement>('#order')!;

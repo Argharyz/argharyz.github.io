@@ -6,7 +6,7 @@ import '../styles/gallery.css';
 <section class="hero" aria-label="Interactive star atlas">
   <canvas class="sky" aria-hidden="true"></canvas>
   <canvas class="dust" aria-hidden="true"></canvas>
-  <canvas class="swarm" aria-hidden="true"></canvas>
+  <canvas class="swarm" role="button" tabindex="0" aria-label="Next particle formation"></canvas>
   <div class="wake" aria-hidden="true">
     {Array.from({length:30},(_,i)=><i style={`left:${20+(i*37)%60}%;top:${54-(i*13)%15+i%5}%;--dx:${(i*19)%42-21}vw;--dy:${8+(i*23)%31}vh`}/>)}
   </div>
@@ -18,11 +18,9 @@ import '../styles/gallery.css';
       <em>{names[0]}</em>
     </div>
     <div class="controls">
-      <button aria-label="Previous formation"><Icon name="arrow"/></button>
       <button class="pause" aria-label="Pause animation" hidden>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path class="bars" d="M5 2v12m6-12v12" stroke="currentColor" stroke-width="1.5"/><path class="play" d="M4 2v12l10-6Z" fill="currentColor"/></svg>
       </button>
-      <button aria-label="Next formation"><Icon name="arrow"/></button>
     </div>
   </div>
 </section>
@@ -49,13 +47,20 @@ import '../styles/gallery.css';
   blend();
   const caption = hero.querySelector<HTMLElement>('.caption')!;
   let current = 0;
-  function change(step:number) {
-    current=(current+step+names.length)%names.length;
-    render(current);
-    caption.querySelector('b')!.textContent = String(current+1).padStart(2,'0');
-    caption.querySelector('em')!.textContent = names[current];
+  const surface=hero.querySelector('canvas.swarm')!;
+  function advance(){
+    const next=(current+1)%names.length;
+    if(!render(next))return;
+    current=next;
+    caption.querySelector('b')!.textContent=String(current+1).padStart(2,'0');
+    caption.querySelector('em')!.textContent=names[current];
   }
-  const [prev,,next] = hero.querySelectorAll<HTMLButtonElement>('.controls button');
-  prev.onclick = () => change(-1);
-  next.onclick = () => change(1);
+  surface.addEventListener('advance',advance);
+  surface.addEventListener('keydown',event=>{
+    const e=event as KeyboardEvent;
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      if(!e.repeat)advance();
+    }
+  });
 </script>

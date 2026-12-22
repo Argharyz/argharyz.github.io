@@ -31,14 +31,14 @@ try {
     assert.equal(await page.locator('img,picture').count(),0);
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     if (width===1440 || width===390) {
-      for (const id of ['02','03','01']) {
-        await page.getByLabel('Next formation').click();
-        await page.locator('.caption b',{hasText:id}).waitFor();
-        if(id!=='01') await shoot('-'+id);
-      }
-      await page.getByLabel('Previous formation').click();
+      const shape=page.locator('.swarm');
+      await shape.press('Enter');
+      await page.locator('.caption b',{hasText:'02'}).waitFor();
+      await shoot('-02');
+      await shape.press('Space');
       await page.locator('.caption b',{hasText:'03'}).waitFor();
-      await page.getByLabel('Next formation').click();
+      await shoot('-03');
+      await shape.press('Enter');
       await page.emulateMedia({reducedMotion:'no-preference'});
       await page.getByLabel('Pause animation').waitFor();
       const surface = (layer='.dust') => page.locator(layer).evaluate(c=>new Promise(resolve=>requestAnimationFrame(()=>{
@@ -67,17 +67,17 @@ try {
       await page.locator('#theme').click();
       await shoot('-dark');
       await page.locator('#find').click();
-      await page.locator('input').fill('armillary');
+      await page.locator('input').fill('calculus');
       await page.locator('input').press('Enter');
-      await page.waitForURL('**/library/#sphere');
+      await page.waitForURL('**/courses/calculus/');
       assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
       await page.locator('#theme').click();
       if (width===390) {
         await page.locator('#toggle').click();
-        await page.locator('nav a[href="/courses/"]').click();
-        await page.waitForURL('**/courses/');
+        await page.locator('header nav a[href="/disciplines/"]').click();
+        await page.waitForURL('**/disciplines/');
       }
-      for (const section of ['courses','library','journal','about']) {
+      for (const section of ['courses','disciplines','about']) {
         await visit('/'+section+'/');
         if(section==='courses') await shoot('-courses');
       }

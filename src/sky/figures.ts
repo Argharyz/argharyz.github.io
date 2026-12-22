@@ -96,5 +96,7 @@ export function form(index:number, count:number) {
     ];
     ridge.forEach(([x,y],i)=>{points[i]={x,y,gold:true}});
   }
-  return points;
+  const mask=new Uint8Array(1000*500);
+  for(let i=0;i<mask.length;i++)mask[i]=field[i*4];
+  return {points,mask};
 }

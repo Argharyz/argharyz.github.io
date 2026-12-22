@@ -3,7 +3,6 @@ import Archive from '../../layouts/Archive.astro';
 import Icon from '../../components/Icon.astro';
 import Seal from '../../components/Seal.astro';
 import {courses,subjects} from '../../data/catalog';
-import {collections} from '../../data/archive';
 
 const filters=[
   ['subject','Discipline'],['year','Academic year'],['term','Semester'],['status','Status']
@@ -33,9 +32,7 @@ const filters=[
         <div class="term"><strong>{c.status}</strong>{c.year} · {c.term}<span class="more">View course <Icon name="arrow"/></span></div>
       </a>)}
     </div>
-    <section class="supplement"><small>Study prompts</small>
-      {collections[0].entries.map(item=><article id={item.id}><small>{item.tag}</small><div><h2>{item.title}</h2><p>{item.text}</p></div></article>)}
-    </section>
+
   </div>
 </Archive>
 <script>
