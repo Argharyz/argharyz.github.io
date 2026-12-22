@@ -24,19 +24,23 @@ for(const record of JSON.parse(await readFile('src/data/materials.json','utf8'))
     materials.add(record.raw.slice(1));
 }
 const files = new Set();
+const maps=(await readdir('node_modules/pdfjs-dist/cmaps')).filter(name=>/^[\w-]+\.bcmap$/.test(name));
+assert(maps.length>0);
+const cmapFiles=new Set(['cmaps/LICENSE.txt',...maps.map(name=>'cmaps/'+name)]);
 async function inspect(rel = '') {
   for (const entry of await readdir('dist/' + rel, {withFileTypes:true})) {
     const path = rel + entry.name;
     assert(!entry.isSymbolicLink(), 'Unexpected symlink ' + path);
     if (entry.isDirectory()) await inspect(path + '/');
     else {
-      assert(pages.includes(path) || materials.has(path) || /^figures\/[a-z0-9-]+\.(?:svg|png|jpe?g|webp)$/.test(path) || /^(?:_astro\/[\w.-]+\.(?:css|m?js|woff2?|ttf)|compass\.svg)$/.test(path),
+      assert(cmapFiles.has(path) || pages.includes(path) || materials.has(path) || /^figures\/[a-z0-9-]+\.(?:svg|png|jpe?g|webp)$/.test(path) || /^(?:_astro\/[\w.-]+\.(?:css|m?js|woff2?|ttf)|compass\.svg)$/.test(path),
         'Unexpected public file: ' + path);
       files.add(path);
     }
   }
 }
 await inspect();
+for(const path of cmapFiles)assert(files.has(path),'Missing '+path);
 for (const file of pages) {
   const html = await readFile('dist/' + file, 'utf8');
   assert(!html.includes('katex-error'),'Invalid math in '+file);

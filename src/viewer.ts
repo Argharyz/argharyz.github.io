@@ -90,7 +90,11 @@ async function show(button:HTMLButtonElement){
       const engine=await import('pdfjs-dist');
       if(session!==current)return;
       engine.GlobalWorkerOptions.workerSrc=worker;
-      task=engine.getDocument({url:link.href});
+      task=engine.getDocument({
+        url:link.href,
+        cMapUrl:new URL('/cmaps/',location.origin).href,
+        cMapPacked:true,
+      });
       const loaded=await task.promise;
       if(session!==current)return;
       pdf=loaded;
