@@ -24,6 +24,12 @@
   --line: #c6b48d42;
   --gold: #ebce96;
   --ivory: #fff9eb;
+  --wash: color-mix(in srgb,var(--gold) 8%,transparent);
+  --press: color-mix(in srgb,var(--gold) 16%,transparent);
+  --ease: cubic-bezier(.2,.65,.3,1);
+  --quick: 160ms var(--ease);
+  --reveal: 260ms var(--ease);
+  --touch: 44px;
   --serif: Archive, Georgia, serif;
   --edge: clamp(1.45rem,5.1vw,7rem);
   scroll-behavior: smooth;
@@ -40,12 +46,26 @@
   color-scheme: light;
 }
 body { background: var(--base); color: var(--ink); font: 500 1rem/1.7 Manrope, sans-serif; margin: 0 }
+body:not(:has(.hero)) {
+  background-image: radial-gradient(#9c7d4607 .55px, transparent .75px),
+    linear-gradient(150deg,var(--wash),transparent 31rem);
+  background-size: 5px 7px,100% 100%;
+}
+main:not(:has(.hero)),dialog[open],header.open nav,#criteria:not([hidden]) { animation: appear var(--reveal) }
+@keyframes appear { from {opacity:.45} }
 h1,h2,p { margin: 0 }
 h1,h2 { font: 400 clamp(2.45rem,4.1vw,4.8rem)/1.06 var(--serif); letter-spacing: -.035em; text-wrap: balance }
 small,.more { color: var(--accent); text-transform: uppercase; letter-spacing: .18em; font-size: .7rem; font-weight: 700 }
-a,button { color: inherit; text-decoration: none; transition: color .25s, background .25s, border-color .25s }
+a,button { color: inherit; text-decoration: none }
+a,button,select,input { transition:color var(--quick),background-color var(--quick),border-color var(--quick),opacity var(--quick) }
 button { font: inherit; cursor: pointer; background: none; padding: 0; border: 0; display: grid; place-items: center; width: 44px; height: 44px }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 4px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+button:disabled { cursor:not-allowed;opacity:.48 }
+:is(button:enabled,select,a):active { background-color:var(--press) }
+select { cursor:pointer }
+:is(select,input[type=date]):is(:hover,:focus-visible) { border-color:var(--gold);background-color:var(--wash) }
+:is(.filters,#criteria) select:has(option:checked:not(:first-child)) { border-color:var(--gold);color:var(--accent);background-color:var(--wash) }
+option {background:var(--base);color:var(--ink)}
 [hidden] { display: none !important }
 .skip { position: fixed; top: -10em; background: var(--base); padding: .8rem 2rem; z-index: 10 }
 .skip:focus { top: 0 }
@@ -76,8 +96,8 @@ article { grid-template-columns: 1fr 3fr; align-items: start; padding: 3.5rem 0;
 article small { margin-top: .7rem }
 article h2 { font-size: clamp(2.2rem,3.6vw,4rem) }
 article p { margin-top: 1.5rem }
-.arrive { animation: arrive .7s ease-out }
-@keyframes arrive { from { opacity: 0; transform: translateY(16px) } }
+.arrive { animation: arrive .36s var(--ease) }
+@keyframes arrive { from { opacity:.35; transform: translateY(4px) } }
 @media(max-width: 760px) {
   .wrap { width: calc(100% - 2 * var(--edge)) }
   .overview,.row,article { grid-template-columns: 1fr; gap: 1.55rem }

@@ -21,10 +21,10 @@
 .fields a { display:flex;flex-direction:column;align-items:center;text-align:center;gap:.6rem;padding:2rem .6rem;border-bottom:1px solid var(--line);font:clamp(1.8rem,2.5vw,3rem)/1.1 var(--serif) }
 .fields a:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
 .fields small { font:.67rem Manrope,sans-serif;margin:0 }
-.seal { width:clamp(125px,12vw,190px);color:var(--ink);transition:transform .65s;flex:none }
-.seal .dial { transition:transform 1.1s cubic-bezier(.21,.65,.2,1) }
-a:is(:hover,:focus-visible) .dial { transform:rotate(60deg) }
-a:is(:hover,:focus-visible) .seal { transform:scale(1.045) }
+.seal { width:clamp(125px,12vw,190px);color:var(--ink);transition:color var(--reveal);flex:none }
+.course h2,.stats b,.excerpt h3{transition:color var(--quick)}
+:is(.fields a,.course,.studies a):is(:hover,:focus-visible){background-color:var(--wash)}
+a:is(:hover,:focus-visible) .seal { color:var(--accent) }
 :is(.fields,.studies,.crumb,.stats) a:hover,.course:hover h2,.excerpt:hover h3,.stats a:hover b,.spread .more:hover { color:var(--accent) }
 .studies a { padding:0 2.2vw;display:flex;flex-direction:column;align-items:start }
 .studies .seal { align-self:center;margin-bottom:1.6rem }
@@ -62,7 +62,7 @@ a:is(:hover,:focus-visible) .seal { transform:scale(1.045) }
 @media(max-width:1000px){
  .stats a { flex-direction:column;gap:.6rem }
  .filters { grid-template-columns:repeat(2,minmax(0,1fr)) }
- .filters button { justify-self:start;padding:0;height:32px }
+ .filters button { justify-self:start;padding:0;height:var(--touch) }
  .studies a { padding:0 1.5vw }
  .fields a {font-size:1.55rem}
  .course { gap:2vw }

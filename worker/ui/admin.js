@@ -17,11 +17,16 @@ const fileLimit=20*1024*1024;
 const fileError=file=>file.size>fileLimit?'文件过大，单文件最大 20 MB（20 MiB）':!file.size?'不能上传空文件':'';
 const queue=document.querySelector('#queue'),progress=document.querySelector('#progress');
 const submit=form.querySelector('[type=submit]');
+function showProgress(message,state,done=0){
+  progress.dataset.state=state;
+  progress.style.setProperty('--done',String(done));
+  progress.textContent=message;
+}
 function resetQueue(){
   pending=[];
   queue.hidden=true;
   queue.querySelector('div').replaceChildren();
-  progress.textContent='';
+  showProgress('','idle');
   field('name').disabled=field('name').parentElement.hidden=false;
   submit.textContent='保存并公开';
 }
@@ -151,7 +156,7 @@ async function uploadQueue(){
   try{
     for(const entry of [...pending]){
       const {file,controls,row}=entry;
-      progress.textContent='正在上传 '+(lines.length+1)+' / '+total+' · '+file.name;
+      showProgress('正在上传 '+(lines.length+1)+' / '+total+' · '+file.name,'batch',lines.length/total);
       const args=new FormData();
       for(const key of keys)args.set(key,controls[key].value);
       args.set('file',file);args.set('action','create');args.set('head',head);
@@ -164,7 +169,7 @@ async function uploadQueue(){
         pending=pending.filter(p=>p!==entry);
         row.remove();
       }catch(e){
-        entry.state=e.message;describe(entry);
+        entry.state=e.message;row.dataset.failed='';describe(entry);
         lines.push('× '+file.name+' · '+e.message);
         if(![400,413].includes(e.status))break;
       }
@@ -176,7 +181,8 @@ async function uploadQueue(){
       data.head=head;
       editor.onclose=()=>location.reload();
       refreshCount();
-      progress.textContent=message+'。请核对失败项，若网络中断或版本冲突，请刷新核对后再上传。';
+      submit.textContent='重试未完成的 '+pending.length+' 份';
+      showProgress(message+'。请核对失败项，若网络中断或版本冲突，请刷新核对后再上传。','error',lines.length/total);
       editor.scrollTop=0;
     }else{
       editor.onclose=null;editor.close();resetQueue();
@@ -207,12 +213,18 @@ async function save(action,confirmation){
     busy=false;alert(fileError(args.get('file')));return;
   }
   status.textContent='正在提交…';scrollTo(0,0);
+  showProgress(args.has('file')?'正在上传并提交…':'正在提交…','working');
   try{
     const result=await request('/api',{method:'POST',body:args,headers:{'X-Archive-Action':'save'}});
     saved();editor.close();form.hidden=true;
     status.textContent='已提交 '+result.sha.slice(0,8)+'，等待 Pages 构建。';
     await load();
-  }catch(e){alert(e.message)}
+  }catch(e){
+    if(editor.open){
+      showProgress('提交未确认 · '+e.message+'。请核对后重试。','error');
+      editor.scrollTop=0;
+    }else status.textContent='提交成功，列表刷新失败，请刷新页面核对。';
+  }
   finally{busy=false}
 }
 form.onsubmit=e=>{e.preventDefault();if(pending.length)return uploadQueue();save(current?'update':'create')};
@@ -269,7 +281,7 @@ function render(){
     const tr=tbody.insertRow(),box=document.createElement('input');
     box.type='checkbox';box.checked=chosen.has(r.id);box.setAttribute('aria-label',r.name);
     box.onchange=()=>{if(box.checked)chosen.add(r.id);else chosen.delete(r.id);update()};
-    tr.insertCell().append(box);
+    const hit=document.createElement('label');hit.append(box);tr.insertCell().append(hit);
     for(const value of [r.name,title(r.course),r.purpose,ext(r),r.bytes<1024?r.bytes+' B':(r.bytes/1024).toFixed(1)+' KB',(r.modified||r.uploaded).slice(0,10)])tr.insertCell().textContent=value;
     const cell=tr.insertCell(),link=document.createElement('a');
     link.href='https://argharyz.github.io'+(r.raw.startsWith('/originals/')?r.raw.replace('/originals/','/courses/').replace(/\.mdx?$/,'/'):r.raw);

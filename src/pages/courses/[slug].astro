@@ -1,5 +1,6 @@
 ---
 import Filters from '../../components/Filters.astro';
+import Icon from '../../components/Icon.astro';
 import Archive from '../../layouts/Archive.astro';
 import Seal from '../../components/Seal.astro';
 import Materials from '../../components/Materials.astro';
@@ -34,7 +35,7 @@ const files=(await listFiles(c)).sort((a,b)=>b.date.localeCompare(a.date));
           <option value="size-desc">文件大小 ↓</option><option value="size-asc">文件大小 ↑</option>
           <option value="az">文件名称 ↑</option><option value="za">文件名称 ↓</option>
         </select>
-        {admin?.startsWith('https://')?<a class="upload" href={admin+'/?course='+c.slug}>管理资料</a>:<button class="upload" disabled title="管理服务尚未连接">＋ 上传资料</button>}
+        {admin?.startsWith('https://')?<a class="upload" href={admin+'/?course='+c.slug}><Icon name="manage"/>管理资料</a>:<button class="upload" disabled title="管理服务尚未连接">＋ 上传资料</button>}
       </div>
       <div class="file-row file-head" aria-hidden="true">
         <span>文件名称</span><span>类型</span><span>文件大小</span><span>资料日期</span><span>操作</span>
@@ -44,8 +45,8 @@ const files=(await listFiles(c)).sort((a,b)=>b.date.localeCompare(a.date));
           <strong><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 1H14L21 8V27H3ZM14 1V8H21M7 14H17M7 19H15"/></svg><span>{f.name}</span></strong>
           <span>{f.type}</span><span>{f.size}</span><time datetime={f.date}>{f.date}</time>
           <div class="actions">
-            {f.view?<a href={f.view}>查看</a>:f.kind?<button data-kind={f.kind}>查看</button>:null}
-            <a download={f.name} href={f.raw}>下载 ↓</a>
+            {f.view?<a href={f.view}><Icon name="view"/>查看</a>:f.kind?<button data-kind={f.kind}><Icon name="view"/>查看</button>:null}
+            <a download={f.name} href={f.raw}><Icon name="download"/>下载</a>
           </div>
         </li>)}
       </ul>

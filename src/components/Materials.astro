@@ -1,8 +1,11 @@
+---
+import Icon from './Icon.astro';
+---
 <dialog id="preview" aria-labelledby="file-title">
-  <div class="file-bar"><strong id="file-title"></strong><a download>下载 ↓</a><button aria-label="关闭">×</button></div>
+  <div class="file-bar"><strong id="file-title"></strong><a download><Icon name="download"/>下载</a><button aria-label="关闭"><Icon name="close"/></button></div>
   <div class="file-bar" id="tools">
-    <div id="pages"><button aria-label="上一页">‹</button><output></output><button aria-label="下一页">›</button></div>
-    <div id="zoom"><button aria-label="缩小">−</button><output></output><button aria-label="放大">＋</button></div>
+    <div id="pages"><button aria-label="上一页"><Icon name="left"/></button><output></output><button aria-label="下一页"><Icon name="right"/></button></div>
+    <div id="zoom"><button aria-label="缩小"><Icon name="minus"/></button><output></output><button aria-label="放大"><Icon name="plus"/></button></div>
   </div>
   <div id="surface"><p role="status"></p></div>
 </dialog>

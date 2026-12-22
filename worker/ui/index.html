@@ -1,42 +1,92 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资料管理 · Argharyz</title>
 <style>
-body{max-width:720px;margin:auto;padding:5%;background:#fdfbf6;color:#102d54;font:16px/1.75 Georgia,serif}
+:root{--base:#fdfbf6;--ink:#102d54;--gold:#b5893e;--accent:#91671f;--line:#97764255;--wash:#b5893e14;--press:#b5893e29;--ease:cubic-bezier(.2,.65,.3,1);--quick:160ms var(--ease);--reveal:260ms var(--ease);--touch:44px}
+body{max-width:1240px;margin:auto;padding:4%;background:radial-gradient(#9c7d4607 .55px,transparent .75px) 0 0/5px 7px,linear-gradient(150deg,var(--wash),transparent 31rem),var(--base);color:var(--ink);font:15px/1.75 Georgia,serif}
 h1{font-weight:400;font-size:2.5rem}small,output{color:#91671f}label{display:block;margin:1rem 0}input,select,textarea,button{font:inherit;color:inherit;background:transparent;border:1px solid #b5893e80;padding:.55rem;box-sizing:border-box;width:100%}button,input[type=checkbox]{width:auto}button{cursor:pointer}button[type=submit]{background:#102d54;color:white}button:disabled{opacity:.5}textarea{min-height:6rem}#body{min-height:28rem;font:15px/1.7 monospace}hr{border:0;border-top:1px solid #b5893e80;margin:2rem 0}
 
-body{max-width:1240px;padding:4%;font-size:15px}
-button,input,select{min-height:40px;font-size:14px}
-button:hover,a:hover{background:#b5893e15}a{color:inherit}
+body>small{letter-spacing:.13em}
+h1{margin:.6em 0 .45em}
+.account{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding-bottom:.75rem}
+#logout button{background:transparent;color:var(--ink);white-space:nowrap}
+button,input,select{min-height:var(--touch);font-size:14px}
+button,a,input,select,textarea,tr,summary{transition:color var(--quick),background-color var(--quick),border-color var(--quick),opacity var(--quick)}
+button:enabled:hover,a:hover,summary:hover,#logout button:hover,tbody tr:hover,tbody tr:focus-within{background-color:var(--wash)}
+button:enabled:active,a:active,#logout button:active{background-color:var(--press)}
+:is(#add,#editor button[type=submit]):enabled:hover{background:#20436b}
+:is(#add,#editor button[type=submit]):enabled:active{background:#091728}
+:is(input,select,textarea):focus{border-color:var(--gold);background-color:var(--wash)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{cursor:not-allowed}
+a{color:inherit}
+select{cursor:pointer}
+#filters select:has(option:checked:not(:first-child)){border-color:var(--gold);background-color:var(--wash);color:var(--accent)}
+option{color:var(--ink);background:var(--base)}
+dialog[open],main:not([hidden]){animation:appear var(--reveal)}
+@keyframes appear{from{opacity:.45}}
 #filters,.line,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:1rem 0}
 #filters>*{width:auto;flex:1;min-width:105px}#filters input{flex:2;min-width:165px}
 table{border-collapse:collapse;width:100%;text-align:left;border-top:1px solid #b5893e}
 td,th{border-bottom:1px solid #b5893e55;padding:.8rem .45rem}
 td:nth-child(2){overflow-wrap:anywhere;max-width:18rem}
+td:last-child a{display:inline-flex;align-items:center;justify-content:center;min-height:var(--touch);min-width:var(--touch);text-underline-offset:.25em}
+td:last-child button{min-width:var(--touch)}
+table label{display:inline-grid;place-items:center;width:44px;height:44px;vertical-align:middle;margin:0;cursor:pointer}
+input[type=checkbox]{cursor:pointer}
 th{font-weight:400;color:#91671f}td button{border:0;padding:.35rem;color:#855e20}
 input[type=checkbox]{accent-color:#93651b;min-height:18px;width:18px;vertical-align:middle}
-tr:has(:checked){background:#b5893e0d}
-dialog{color:inherit;background:#fdfbf6;border:1px solid #b5893e;width:min(86vw,620px);padding:1.5rem}
+tbody tr:has(:checked){background-color:var(--press)}
+dialog{color:inherit;background:var(--base);border:1px solid var(--gold);width:min(92vw,680px);padding:clamp(.9rem,3vw,1.5rem);box-sizing:border-box;overscroll-behavior:contain;max-height:92dvh}
+body:has(dialog[open]){overflow:hidden}
+dialog :is(input,select,textarea){min-width:0;max-width:100%}
+dialog :is(label,small){overflow-wrap:anywhere}
 dialog::backdrop{background:#102d5455}
 #queue details{border-top:1px solid #b5893e66;padding:.7rem 0}
-#queue summary{cursor:pointer;overflow-wrap:anywhere}
+#queue summary{min-height:var(--touch);cursor:pointer;overflow-wrap:anywhere}
 #queue .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.6rem;margin:.6rem 0}
 #queue label{margin:0;min-width:0}
 #queue [data-custom]{color:#91671f}
-#progress:not(:empty){display:block;position:sticky;bottom:0;padding:.6rem;background:#fdfbf6;border-top:1px solid #b5893e;overflow-wrap:anywhere}
+#progress:not(:empty){display:block;position:sticky;top:0;z-index:1;padding:.65rem 0;background:var(--base);overflow-wrap:anywhere}
+#progress::after{content:'';display:block;margin-top:.5rem;height:2px;background:var(--gold);transform-origin:left;transform:scaleX(var(--done,0));transition:transform var(--reveal)}
+#progress[data-state=working]::after{animation:pending 1.3s ease-in-out infinite alternate;transform:scaleX(1)}
+@keyframes pending{from{opacity:.25}to{opacity:1}}
+#progress[data-state=error],#queue [data-failed] summary{color:#923c2c}
 #selected{margin-right:auto;color:#91671f}nav{justify-content:end}
 #add{background:#102d54;color:white}
 #report{white-space:pre-wrap;overflow-wrap:anywhere;max-height:12rem;overflow:auto}
+#report:not(:empty){margin:.8rem 0;padding:.5rem 1rem;border-left:2px solid var(--gold);background:var(--wash)}
 [hidden]{display:none!important}
 @media(max-width:950px){
-h1{font-size:1.9rem}#logout{float:none!important}
+h1{font-size:1.9rem}
+#filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#filters>*{min-width:0;width:100%}
+input,select,textarea{font-size:16px}
 thead tr{display:block}th{display:none}th:first-child{display:block}th:first-child:after{content:' 本页全选'}
 table,tbody{display:block}tbody tr{display:flex;flex-wrap:wrap;border-bottom:1px solid #b5893e66;padding:.8rem 0;align-items:center}
 td{border:0;padding:.25rem .5rem;font-size:.87rem}td:nth-child(2){max-width:none;width:calc(100% - 70px);font-size:1.05rem}
-td:last-child{width:100%}td button{padding:.5rem .75rem}button{min-height:44px}#selected{width:100%}
+td:last-child{width:100%;display:flex;gap:.6rem}td button{padding:.5rem .75rem}button{min-height:44px}
+th:first-child{text-align:left;width:100%}
+th:first-child{padding:.25rem 0}
+td:first-child{flex:none;width:44px;padding-inline:0;text-align:center}
+td:nth-child(2){min-width:0}
+td{overflow-wrap:anywhere;max-width:100%}
 }
+@media(max-width:620px){
+ #filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+ #filters input,#filters select:last-child{grid-column:1/-1}
+ .line{gap:.45rem;margin:.65rem 0}
+ .line button{padding-inline:.38rem;flex:auto}
+ #selected{width:100%;font-size:.9rem}
+ .account{font-size:.85rem}
+ nav{gap:.4rem}
+ nav button,nav select{padding-inline:.35rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 <small>ARGHARYZ　 /　 MATERIALS</small><h1>课程资料管理</h1>
-<form method="post" action="/logout" style="float:right" id="logout"><button type="submit" style="background:transparent;color:inherit">退出并返回</button></form>
+<div class="account">
 <output role="status">正在验证身份…</output>
+<form method="post" action="/logout" id="logout"><button type="submit">退出并返回</button></form>
+</div>
 
 <main hidden>
 <div id="filters"><input placeholder="搜索文件名" aria-label="搜索文件名" type="search"><select aria-label="课程"></select><select aria-label="类型"></select><select aria-label="用途"></select><select aria-label="标签"></select><select aria-label="排序"><option>最近更新</option><option>最早更新</option></select></div>
@@ -50,10 +100,10 @@ td:last-child{width:100%}td button{padding:.5rem .75rem}button{min-height:44px}#
 <label><input type="checkbox" id="clearTags"> 清空标签</label>
 <button id="abort">取消</button> <button id="proceed">确认</button></dialog>
 <div id="report" role="status"></div>
-<table><thead><tr><th><input type="checkbox" id="pageAll" aria-label="选择当前页"></th><th>文件名称</th><th>所属课程</th><th>用途</th><th>类型</th><th>大小</th><th>更新时间</th><th>操作</th></tr></thead><tbody></tbody></table>
+<table><thead><tr><th><label><input type="checkbox" id="pageAll" aria-label="选择当前页"></label></th><th>文件名称</th><th>所属课程</th><th>用途</th><th>类型</th><th>大小</th><th>更新时间</th><th>操作</th></tr></thead><tbody></tbody></table>
 <nav><select style="width:auto" aria-label="每页数量"><option value="10">10 条</option><option value="5">5 条</option><option value="20">20 条</option></select><button>上一页</button><span></span><button>下一页</button></nav>
 </main>
-<dialog id="editor"><button id="cancel">关闭</button><form hidden>
+<dialog id="editor"><button id="cancel">关闭</button><output id="progress" aria-live="polite"></output><form hidden>
 <label>课程<select name="course"></select></label>
 <label hidden>资料<select name="id"></select></label>
 <hr>
@@ -70,7 +120,6 @@ td:last-child{width:100%}td button{padding:.5rem .75rem}button{min-height:44px}#
 <p>上方设置统一应用。展开文件可单独修改，金色字段保留单独设置。</p>
 <div></div>
 </section>
-<output id="progress" aria-live="polite"></output>
 <label><input type="checkbox" name="public" value="yes" required> 确认内容会在公开仓库和网站发布，历史版本可能永久保留。已检查隐私和版权。</label>
 <button type="submit">保存并公开</button>
 <button type="button" id="remove">删除资料</button>

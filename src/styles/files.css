@@ -9,17 +9,25 @@
 .archive-files button{width:auto;white-space:nowrap}
 .file-tabs button{height:3.8rem;position:relative;letter-spacing:.08em}
 .file-tabs [aria-pressed=true],.file-tabs button:hover,.actions a:hover,.actions button:hover{color:var(--accent)}
-.file-tabs [aria-pressed=true]::after{content:'';width:100%;height:3px;background:var(--gold);position:absolute;bottom:-1px}
-.file-controls select{color:var(--ink);font:inherit;font-size:.86rem;background:var(--base);border:0;padding:.5rem 0;cursor:pointer}
-.archive-files .upload{color:var(--muted);font-size:.85rem;cursor:not-allowed;border:1px solid var(--line);padding:0 .9rem;height:36px;border-radius:20px}
+.file-tabs button::after{content:'';inset:auto 0 -1px;height:2px;background:var(--gold);position:absolute;transform:scaleX(0);transition:transform var(--reveal)}
+.file-tabs :is([aria-pressed=true],:hover,:focus-visible)::after{transform:scaleX(1)}
+.file-controls select{color:var(--ink);font:inherit;font-size:.86rem;border:0;padding:.5rem 0;min-height:var(--touch);background:transparent}
+.archive-files .upload{color:var(--ink);font-size:.85rem;border:1px solid var(--line);padding:0 .9rem;height:var(--touch);border-radius:22px;gap:.5rem}
+.upload svg{width:18px;color:var(--accent)}
+.archive-files a.upload:is(:hover,:focus-visible){background:var(--wash);border-color:var(--gold)}
 .file-list{list-style:none;padding:0;margin:0}
-.file-row{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 9% 12% 15% 8rem;gap:1rem;padding:1.05rem 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:.85rem}
+.file-row{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 9% 12% 15% 9rem;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums;transition:background-color var(--quick)}
+.file-list li:is(:hover,:focus-within){background-color:var(--wash)}
 .file-head{font-size:.78rem;letter-spacing:.1em;color:var(--accent)}
 .file-head span:last-child{text-align:right}
 .file-row strong{gap:1rem;color:var(--ink);overflow-wrap:anywhere;font-size:1rem;font-weight:500}
 .file-row svg{width:21px;flex:none;color:var(--gold)}
-.actions{justify-content:end;gap:1.3rem;color:var(--ink);font-size:.9rem}
-.actions a,.actions button{padding:.6rem 0}
+.actions{justify-content:end;gap:1rem;color:var(--ink);font-size:.9rem}
+.actions a,.actions button,.file-bar a{display:inline-flex;align-items:center;justify-content:center;gap:.38rem;min-height:var(--touch);white-space:nowrap}
+.actions svg,.file-bar a svg{width:17px;color:currentColor;transition:opacity var(--quick)}
+@media(hover:hover) and (pointer:fine){
+ .file-list li:not(:hover,:focus-within) .actions svg{opacity:.48}
+}
 .actions a[download]{color:var(--accent)}
 .archive-files .empty{text-align:center;margin:4rem auto}
 #preview{width:min(95vw,1120px);max-width:96vw;height:90dvh;max-height:94dvh;border-radius:6px}
@@ -27,7 +35,10 @@
 .file-bar{padding:.4rem 1rem;gap:1rem;border-bottom:1px solid var(--line);justify-content:center;font-size:.9rem}
 .file-bar strong{flex:1;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 .file-bar a{color:var(--accent);white-space:nowrap}
-#preview button{width:40px;font-size:1.45rem}
+#preview button{width:var(--touch);flex:none}
+#preview button:enabled:hover,.file-bar a:hover{background:var(--wash);color:var(--accent)}
+#preview output{font-variant-numeric:tabular-nums}
+#tools>div+div{border-left:1px solid var(--line)}
 #preview button:disabled{opacity:.35}
 #preview output{min-width:4em;text-align:center}
 #surface{flex:1;overflow:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--muted) 9%,var(--base))}
@@ -35,12 +46,12 @@
 #surface pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1.5rem;margin:0;font: .94rem/1.7 monospace;tab-size:4}
 #surface p{margin:2rem auto;text-align:center}
 @media(max-width:920px){
- .file-controls{flex-wrap:wrap;gap:.5rem}
+ .file-controls{flex-wrap:wrap;gap:.5rem;padding-top:.65rem}
  .file-tabs{width:100%;order:1;justify-content:space-between;gap:.4rem}
- .file-tabs button{height:3rem;font-size:.92rem}
+ .file-tabs button{height:3rem;min-width:var(--touch);font-size:.92rem}
  .file-controls select{margin-right:auto}
  .file-head{display:none}
- .file-row:not(.file-head){grid-template-columns:auto auto 1fr;gap:.4rem 1rem;padding:1.35rem 0 .55rem;font-size:.79rem}
+ .file-row:not(.file-head){grid-template-columns:auto auto minmax(0,1fr);gap:.4rem 1rem;padding:1.15rem 0 .5rem;font-size:.8rem}
  .file-row strong,.actions{grid-column:1/-1}
  .actions{justify-content:start}
  .file-mast{padding:1.3rem 0 2.2rem}
@@ -49,8 +60,16 @@
  .file-mast small{font-size:.6rem}
  .archive-files{padding-top:6.25rem}
  #tools{padding:0;gap:0}
- #tools button{width:34px}
+ #tools output{min-width:3.4em;font-size:.83rem}
+ .file-bar{padding-inline:.6rem;gap:.5rem}
+ .file-bar strong{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
+@media(min-width:540px) and (max-width:920px){
+ .file-row:not(.file-head){grid-template-columns:auto auto minmax(0,1fr) auto;padding-block:1rem}
+ .file-row strong{grid-column:1/4}
+ .actions{grid-column:4;grid-row:1/3}
+}
+@media(max-width:365px){#tools output{min-width:2.8em;font-size:.77rem}.file-tabs{gap:.18rem}}
 .archive-files [hidden]{display:none!important}
 .file-mast p{margin-top:1rem}
 @media(max-width:520px){.file-tabs button{letter-spacing:0;font-size:clamp(.72rem,3.3vw,.9rem)}.file-mast{align-items:flex-start}.file-mast .seal{margin-top:2rem}}

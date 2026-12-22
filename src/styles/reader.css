@@ -4,7 +4,9 @@
 .mast .more{justify-self:end}
 .mast h1{font-size:clamp(3rem,5.7vw,6rem);margin-top:.55rem}
 .mast [lang]{font-size:1.3rem}
-.paper a{color:var(--accent);text-decoration:underline;text-underline-offset:.25em}
+:is(.paper,#surface .prose) a{color:var(--accent);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.25em}
+:is(.paper,#surface .prose) a:is(:hover,:focus-visible){text-decoration-color:var(--gold);background:var(--wash)}
+.pager a{min-height:var(--touch);display:inline-flex;align-items:center;overflow-wrap:anywhere}
 .paper{padding-top:2rem;width:min(100%,72ch);margin:auto;align-self:start;overflow-wrap:anywhere}
 .paper h2{font-size:clamp(2rem,3.1vw,3.25rem);margin-bottom:1rem}
 .paper :is(h2,h3,li){scroll-margin-top:2rem}
