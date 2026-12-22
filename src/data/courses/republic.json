@@ -1,0 +1,18 @@
+{
+  "public": true,
+  "sample": true,
+  "title": "The Republic",
+  "zh": "理想国",
+  "subject": "philosophy",
+  "year": "2026–27",
+  "term": "Spring",
+  "status": "Planned",
+  "updated": "2026-12-22",
+  "summary": "Follow the dialogue from competing definitions of justice to questions about education and political power.",
+  "topics": [
+    "Justice in Book I",
+    "City and soul",
+    "The cave and education"
+  ],
+  "question": "When does an analogy between a person and a city stop being persuasive? Give one counterexample."
+}

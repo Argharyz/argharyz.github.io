@@ -1,0 +1,70 @@
+---
+import Archive from '../../layouts/Archive.astro';
+import Icon from '../../components/Icon.astro';
+import Seal from '../../components/Seal.astro';
+import {courses,subjects} from '../../data/catalog';
+import {collections} from '../../data/archive';
+
+const filters=[
+  ['subject','Discipline'],['year','Academic year'],['term','Semester'],['status','Status']
+] as const;
+---
+<Archive title="Courses">
+  <div class="wrap atlas-page">
+    <div class="spread"><div><small>Sample catalogue</small><h1>Courses</h1></div>
+      <a class="more" href="/disciplines/">Browse disciplines <Icon name="arrow"/></a>
+    </div>
+    <p class="notice">Terms and statuses illustrate the catalogue. They do not track personal study.</p>
+    <form class="filters" aria-label="Filter courses" hidden>
+      {filters.map(([key,label])=><label>{label}
+        <select name={key}>
+          <option value="">All</option>
+          {(key==='subject'?Object.keys(subjects):[...new Set(courses.map(c=>c[key]))]).map(v=>
+            <option value={v}>{key==='subject'?subjects[v as keyof typeof subjects]:v}</option>)}
+        </select>
+      </label>)}
+      <button type="reset">Reset</button>
+    </form>
+    <p id="count" role="status"></p>
+    <div class="catalogue">
+      {courses.map(c=><a href={c.href} class="course" data-subject={c.subject} data-year={c.year} data-term={c.term} data-status={c.status}>
+        <Seal id={c.slug}/>
+        <div><small>{subjects[c.subject]}</small><h2>{c.title}</h2><span lang="zh-CN">{c.zh}</span><p>{c.summary}</p></div>
+        <div class="term"><strong>{c.status}</strong>{c.year} · {c.term}<span class="more">View course <Icon name="arrow"/></span></div>
+      </a>)}
+    </div>
+    <section class="supplement"><small>Study prompts</small>
+      {collections[0].entries.map(item=><article id={item.id}><small>{item.tag}</small><div><h2>{item.title}</h2><p>{item.text}</p></div></article>)}
+    </section>
+  </div>
+</Archive>
+<script>
+  const form=document.querySelector<HTMLFormElement>('.filters')!;
+  const selectors=[...form.querySelectorAll('select')];
+  const cards=[...document.querySelectorAll<HTMLAnchorElement>('.catalogue .course')];
+  const count=document.querySelector('#count')!;
+  function apply(save:boolean) {
+    const url=new URL(location.href);
+    for(const s of selectors){
+      if(!save){
+        s.value=url.searchParams.get(s.name)??'';
+        if(s.selectedIndex<0)s.selectedIndex=0;
+      }
+      if(s.value)url.searchParams.set(s.name,s.value);
+      else url.searchParams.delete(s.name);
+    }
+    let n=0;
+    for(const card of cards){
+      card.hidden=selectors.some(s=>s.value && card.dataset[s.name]!==s.value);
+      if(!card.hidden)n++;
+    }
+    count.textContent=n?n+(n===1?' course':' courses'):'No matching courses. Reset the filters to see all courses.';
+    if(save && url.href!==location.href)history.pushState(null,'',url);
+  }
+  form.onchange=()=>apply(true);
+  form.onreset=()=>requestAnimationFrame(()=>apply(true));
+  window.addEventListener('popstate',()=>apply(false));
+  window.addEventListener('pageshow',()=>apply(false));
+  form.hidden=false;
+  apply(false);
+</script>

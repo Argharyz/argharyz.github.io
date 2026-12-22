@@ -1,0 +1,18 @@
+{
+  "public": true,
+  "sample": true,
+  "title": "A Hundred Billion Suns",
+  "zh": "千亿个太阳",
+  "subject": "natural-sciences",
+  "year": "2026–27",
+  "term": "Autumn",
+  "status": "Current",
+  "updated": "2026-12-22",
+  "summary": "Read the lives of stars through their light, from a cloud of gas to a stellar remnant.",
+  "topics": [
+    "Spectra and temperature",
+    "The main sequence",
+    "Stellar remnants"
+  ],
+  "question": "Two stars appear equally bright. List the measurements you would need to compare their luminosities."
+}

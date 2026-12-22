@@ -1,27 +1,52 @@
 ---
 import Archive from '../layouts/Archive.astro';
-import Diagram from '../components/Diagram.astro';
 import Gallery from '../components/Gallery.astro';
+import Seal from '../components/Seal.astro';
+import Fields from '../components/Fields.astro';
 import Icon from '../components/Icon.astro';
-import { collections, navigation } from '../data/archive';
+import {collections} from '../data/archive';
+import {courses,current,disciplines,recent} from '../data/catalog';
+const journal=collections.find(s=>s.slug==='journal')!;
+const library=collections.find(s=>s.slug==='library')!;
+const stats=[
+  [courses.length,courses.length===1?'Course':'Courses','/courses/'],[disciplines.length,'Disciplines','/disciplines/'],
+  [library.entries.length,library.entries.length===1?'Library entry':'Library entries','/library/'],[journal.entries.length,journal.entries.length===1?'Journal entry':'Journal entries','/journal/']
+];
 ---
 <Archive>
-  <Gallery />
-  <div class="wrap" id="overview">
-    <section class="overview" data-reveal>
-      <div><small>Archive index</small><h2>Academic Overview</h2></div>
-      <p>This collection follows a question across subjects. Start with a study path, trace an idea through the library, or read the journal.</p>
+  <Gallery/>
+  <div class="wrap atlas-home" id="overview">
+    <section class="opening" data-reveal>
+      <svg viewBox="-160 -35 320 70" class="meridian" fill="none" stroke="var(--gold)" aria-hidden="true">
+        <path d="M-160 0H160" opacity=".5"/><ellipse rx="74" ry="14" transform="rotate(-12)"/>
+        <circle r="28" stroke-dasharray="1 4"/><circle cx="70" cy="-10" r="3" fill="var(--gold)"/>
+        <path d="M0-18Q1 0 14 0Q1 0 0 18Q-1 0-14 0Q-1 0 0-18" fill="var(--gold)"/>
+      </svg>
+      <small>The Atlas of Knowledge</small><h2>Academic Overview</h2>
+      <div class="stats">{stats.map(([n,label,href])=><a href={String(href)}><b>{String(n).padStart(2,'0')}</b>{label}</a>)}</div>
     </section>
-    {collections.map((section,i) => (
-      <section class="row" data-reveal>
-        <Diagram variant={section.slug} />
-        <div>
-          <small>0{i+1} &nbsp; / &nbsp; {navigation[i+1].name}</small>
-          <h2>{section.title}</h2>
-          {section.entries.map(entry => <a class="entry" href={'/'+section.slug+'/#'+entry.id}>{entry.title}<Icon name="arrow" /></a>)}
-          <a class="more" href={'/'+section.slug+'/'}>View {navigation[i+1].name}<Icon name="arrow" /></a>
-        </div>
+    <section class="folio" data-reveal>
+      <div class="spread"><div><small>01　/　Sample catalogue</small><h2>Current Studies</h2></div>
+        <a class="more" href="/courses/">All courses <Icon name="arrow"/></a>
+      </div>
+      <div class="studies">{current.slice(0,3).map(c=><a href={c.href}>
+        <Seal id={c.slug}/><small>{c.year} · {c.term}</small><h3>{c.title}</h3><span lang="zh-CN">{c.zh}</span>
+        <p>{c.summary}</p><span class="more">View course <Icon name="arrow"/></span>
+      </a>)}</div>
+      {!current.length && <p>No courses are marked current.</p>}
+    </section>
+    <section class="folio" data-reveal>
+      <div class="spread"><div><small>02　/　Subject index</small><h2>Disciplines</h2></div>
+      <a class="more" href="/disciplines/">Explore the atlas <Icon name="arrow"/></a></div>
+      <Fields/>
+    </section>
+    <div class="columns">
+      <section data-reveal><small>03　/　Catalogue</small><h2>Recent Updates</h2>
+        {recent.map(c=><a class="entry" href={c.href}><time datetime={c.updated}>{c.updated}</time><span>{c.title}</span><Icon name="arrow"/></a>)}
       </section>
-    ))}
+      <section data-reveal><small>04　/　Reflections</small><h2>Academic Journal</h2>
+        {journal.entries.slice(0,1).map(e=><a class="excerpt" href={'/journal/#'+e.id}><h3>{e.title}</h3><p>{e.text.split('. ')[0]}.</p><span class="more">Read essay <Icon name="arrow"/></span></a>)}
+      </section>
+    </div>
   </div>
 </Archive>

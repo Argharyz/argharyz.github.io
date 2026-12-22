@@ -1,0 +1,63 @@
+---
+interface Props { id:string }
+const {id}=Astro.props;
+const turns=(n:number)=>Array.from({length:n},(_,i)=>i*360/n);
+const hash=[...id].reduce((v,c)=>v+c.charCodeAt(0),0);
+---
+<svg class="seal" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true">
+  <circle r="75" stroke="var(--gold)" opacity=".65" stroke-width=".8"/>
+  <circle r="82" stroke-dasharray="1 6.156" stroke="var(--gold)"/>
+  <g class="dial" stroke="var(--gold)">
+    {turns(24).map(a=><path transform={'rotate('+a+')'} d={a%90?'M0-75v-4':'M0-76v-13'}/>)}
+    <path fill="var(--gold)" d="M0-99Q1-83 10-82Q1-81 0-65Q-1-81-10-82Q-1-83 0-99Z"/>
+    <circle cx="53" cy="53" r="3" fill="var(--gold)"/>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    {id==='mathematics'? <>
+      {turns(6).map(a=><circle transform={'rotate('+a+')'} cy="-29" r="29"/>)}
+      <path d="M0-58 50 29H-50Z M0 58 50-29H-50Z" stroke="var(--gold)"/>
+    </>:id==='computer-science'? <>
+      <path d="M0-55 48-27V27L0 55-48 27V-27Z M0-55V0L48 27M0 0-48 27"/>
+      <path stroke="var(--gold)" d="M0 55V0L48-27M0 0-48-27"/>
+      {turns(6).map(a=><circle transform={'rotate('+a+')'} cy="-55" r="5" fill="var(--base)"/>)}
+    </>:id==='languages'? <>
+      {[-1,1].map(k=><g transform={'scale('+k+' 1)'}>
+        <path d="M0 39Q19 22 54 29V-32Q16-38 0-14Z M0 39Q12 12 41 14V-46Q12-43 0-14"/>
+        <path stroke="var(--gold)" d="M0 39Q0 5 26 0V-54Q8-45 0-14"/>
+      </g>)}
+    </>:id==='philosophy'? <>
+      <circle cx="-19" r="38"/><circle cx="19" r="38"/>
+      <path stroke="var(--gold)" d="M-56 0H56M0-55V55M0-33 19 0 0 33-19 0Z"/>
+      <circle r="6" fill="var(--gold)"/>
+    </>:id==='natural-sciences'? <>
+      {[0,60,120].map(a=><ellipse rx="61" ry="20" transform={'rotate('+a+')'}/>)}
+      <circle r="9" fill="var(--gold)" stroke="none"/><circle cx="-30" cy="-52" r="5" fill="var(--gold)"/>
+    </>:id==='general-education'? <>
+      <path d="M-52-25 0-52 52-25Z M-47-17H47M-47 34H47M-55 44H55"/>
+      {[-36,-12,12,36].map(x=><path transform={'translate('+x+' 0)'} d="M-5-10V27H5V-10Z"/>)}
+      <circle cy="-34" r="4" fill="var(--gold)"/>
+    </>:id==='calculus'? <>
+      <path stroke="var(--gold)" d="M-55 25H55M-34-44V47M-14 44 47-42"/>
+      <path stroke-width="2.4" d="M-55-37C-28-37-29 30-5 29S21-43 55-44"/>
+      <circle cx="13" cy="6" r="4" fill="var(--gold)"/>
+    </>:id==='linear-algebra'? <>
+      <g transform="skewX(-19)">{[-36,-18,0,18,36].map(x=><path d={`M${x}-36V36 M-36 ${x}H36`}/>)}</g>
+      <path d="M-46 36 38-37H21M38-37V-18" stroke="var(--gold)" stroke-width="3"/>
+    </>:id==='problem-solving'? <>
+      <path d="M0-44-30-4-50 36M-30-4-12 36M0-44 30-4 12 36M30-4 50 36"/>
+      {[[0,-44],[-30,-4],[30,-4],[-50,36],[-12,36],[12,36],[50,36]].map(([x,y])=><circle cx={x} cy={y} r="8" fill={x>0?'var(--gold)':'var(--base)'}/>)}
+    </>:id==='suns'? <>
+      {turns(24).map(a=><path transform={'rotate('+a+')'} d={a%30?'M0-27V-45':'M0-25V-61'}/>)}
+      <circle r="21" stroke="var(--gold)" stroke-width="3"/><circle r="15" fill="var(--gold)" stroke="none"/>
+    </>:id==='republic'? <>
+      <path d="M0-46V40M-23 44H23M-43-22H43M-40-22-58 13H-22L-40-22M40-22 22 13H58Z"/>
+      <path stroke="var(--gold)" d="M-58 13q18 30 36 0M22 13q18 30 36 0"/><circle cy="-22" r="6" fill="var(--gold)"/>
+    </>:id==='college-english'? <>
+      <path d="M-45 49 38-36M-26 30Q-37-37 48-53Q50 26-26 30Z"/>
+      {[-14,1,16].map(x=><path transform={'translate('+x+' '+(-x)+')'} d="M0-21V0H21" stroke="var(--gold)"/>)}
+    </>:id==='perspective'? <>
+      {[15,31,48].map(r=><rect x={-r} y={-r} width={2*r} height={2*r}/>)}
+      <path stroke="var(--gold)" d="M-48-48 48 48M48-48-48 48"/>
+    </>:turns(3+hash%6).map(a=><ellipse transform={'rotate('+(a+hash%90)+')'} ry="48" rx="18" cy="-9"/>)}
+  </g>
+</svg>

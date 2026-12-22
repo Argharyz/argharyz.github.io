@@ -1,0 +1,7 @@
+---
+import {disciplines} from '../data/catalog';
+import Seal from './Seal.astro';
+---
+<div class="fields">
+  {disciplines.map(d=><a href={d.href}><Seal id={d.id}/><span>{d.name}</span><small>{d.count} {d.count===1?'course':'courses'}</small></a>)}
+</div>

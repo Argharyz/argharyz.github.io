@@ -1,3 +1,4 @@
+import {courses,disciplines} from './catalog';
 export const navigation = [
   { name: 'Home', href: '/' },
   { name: 'Courses', href: '/courses/' },
@@ -39,7 +40,8 @@ export const collections = [
 ];
 
 export const index = [
-  ...navigation,
+  ...navigation, {name:'Disciplines',href:'/disciplines/'},
+  ...disciplines, ...courses.map(c=>({name:c.title+' · '+c.zh,href:c.href})),
   ...collections.flatMap(section => section.entries.map(item => ({
     name: item.title, href: '/' + section.slug + '/#' + item.id, tag: item.tag,
   }))),

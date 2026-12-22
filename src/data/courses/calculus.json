@@ -1,0 +1,18 @@
+{
+  "public": true,
+  "sample": true,
+  "title": "Calculus",
+  "zh": "微积分",
+  "subject": "mathematics",
+  "year": "2026–27",
+  "term": "Autumn",
+  "status": "Current",
+  "updated": "2026-12-22",
+  "summary": "How do small changes add up? Follow a moving point from instantaneous velocity to the area under a curve.",
+  "topics": [
+    "Limits and continuity",
+    "The derivative as a local model",
+    "Accumulation and the integral"
+  ],
+  "question": "Sketch two different velocity curves that give the same total distance. What can the integral tell you about the journey?"
+}

@@ -5,8 +5,8 @@ import Icon from '../components/Icon.astro';
 import { collections, navigation } from '../data/archive';
 
 export function getStaticPaths() {
-  return collections.map((collection,i) => ({
-    params: {section: collection.slug}, props: {collection, name: navigation[i+1].name},
+  return collections.slice(1).map((collection,i) => ({
+    params: {section: collection.slug}, props: {collection, name: navigation[i+2].name},
   }));
 }
 const {collection, name} = Astro.props;
