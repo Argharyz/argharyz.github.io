@@ -218,5 +218,22 @@
     ],
     "purpose": "试卷",
     "date": "2026-12-22"
+  },
+  {
+    "id": "f9c8903f-ce9d-493c-8d42-a0c705aa1101",
+    "course": "problem-solving",
+    "base": "",
+    "original": "(CS)Discrete_Mathematics_for_Computer_Scientists.pdf",
+    "raw": "/uploads/b30c6db0-58a8-40b8-93f9-6848fc872372.pdf",
+    "uploaded": "2026-12-22T11:00:20.106Z",
+    "bytes": 4111944,
+    "modified": "2026-12-22T11:00:20.106Z",
+    "name": "(CS)Discrete_Mathematics_for_Computer_Scientists.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "讲义",
+    "date": "2026-12-22"
   }
 ]
