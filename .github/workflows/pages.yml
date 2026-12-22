@@ -24,7 +24,10 @@ jobs:
       - run: npm install -g pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: node scripts/security.mjs && node scripts/auth.mjs
       - run: pnpm build
+        env:
+          PUBLIC_ARCHIVE_ADMIN: ${{ vars.PUBLIC_ARCHIVE_ADMIN }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

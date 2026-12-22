@@ -5,7 +5,8 @@ import {repository} from './github.mjs';
 let keyset;
 async function authorize(request,env){
   const jwt=request.headers.get('Cf-Access-Jwt-Assertion');
-  if(!jwt||!env.ADMIN_EMAIL||!env.ACCESS_AUD||!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.ACCESS_ISSUER))return false;
+  if(!jwt||!env.ADMIN_EMAIL||!env.ACCESS_AUD||!env.APP_PRIVATE_KEY||!env.APP_ID||!env.INSTALLATION_ID||
+    !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.ACCESS_ISSUER))return false;
   try{
     keyset??=createRemoteJWKSet(new URL(env.ACCESS_ISSUER+'/cdn-cgi/access/certs'));
     const {payload}=await jwtVerify(jwt,keyset,{algorithms:['RS256'],issuer:env.ACCESS_ISSUER,
