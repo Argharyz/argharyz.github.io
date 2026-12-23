@@ -642,5 +642,22 @@
     ],
     "purpose": "笔记",
     "date": "2026-12-23"
+  },
+  {
+    "id": "4970e45e-3d22-4b74-afc5-99b41dc6eb3c",
+    "course": "calculus",
+    "base": "",
+    "original": "第3章复习题.pdf",
+    "raw": "/uploads/29500ebf-4a54-47e3-9174-24ecca9b0652.pdf",
+    "uploaded": "2026-12-23T07:59:13.034Z",
+    "bytes": 308385,
+    "modified": "2026-12-23T07:59:13.034Z",
+    "name": "第3章复习题.pdf",
+    "description": "",
+    "tags": [
+      "微积分"
+    ],
+    "purpose": "习题",
+    "date": "2026-12-23"
   }
 ]
