@@ -574,5 +574,22 @@
     ],
     "purpose": "笔记",
     "date": "2026-12-23"
+  },
+  {
+    "id": "3a53da77-1814-41e9-a074-5ca5b9c2b608",
+    "course": "problem-solving",
+    "base": "",
+    "original": "pointers.pdf",
+    "raw": "/uploads/8ac65784-6211-41c3-853b-2e72e58f1a36.pdf",
+    "uploaded": "2026-12-23T05:17:12.086Z",
+    "bytes": 53875,
+    "modified": "2026-12-23T05:17:12.086Z",
+    "name": "pointers.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "笔记",
+    "date": "2026-12-23"
   }
 ]
