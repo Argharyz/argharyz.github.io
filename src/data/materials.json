@@ -506,5 +506,22 @@
     ],
     "purpose": "笔记",
     "date": "2026-12-23"
+  },
+  {
+    "id": "a5f6eea3-3d0c-4476-ae87-97d997e4fe24",
+    "course": "problem-solving",
+    "base": "",
+    "original": "Double Counting.pptx",
+    "raw": "/uploads/7d5c3e5e-0195-4463-84b0-835290591945.pptx",
+    "uploaded": "2026-12-23T05:16:52.195Z",
+    "bytes": 7911148,
+    "modified": "2026-12-23T05:16:52.195Z",
+    "name": "Double Counting.pptx",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "笔记",
+    "date": "2026-12-23"
   }
 ]
