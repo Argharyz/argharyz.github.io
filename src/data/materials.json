@@ -421,5 +421,30 @@
     "tags": [],
     "purpose": "笔记",
     "date": "2026-12-22"
+  },
+  {
+    "id": "85362e8a-0456-4851-905b-2b264a61332f",
+    "course": "suns",
+    "base": "",
+    "original": "千亿个太阳 恒星的诞生、演变和衰亡 (鲁道夫·基彭哈恩) (Z-Library).pdf",
+    "raw": "/uploads/d6843639-9890-4a18-b3fb-91a7d547a95b.pdf",
+    "uploaded": "2026-12-23T05:05:31.638Z",
+    "bytes": 33005681,
+    "parts": [
+      "4d30efe9f325f95fc98e4f519885ab24833d146c",
+      "30fa5fecd49bbd33cb24b9422a6f4a7a242c7550",
+      "16bbd0a182e125e4b57ea3a6ea1900a659830f45",
+      "a1edc0330d10a7602acece35b3a968d4b524e0d6",
+      "c71fc7b19515916ce06ae988b42d35ff062ecb4b",
+      "00dd52a1db9e4cd7f2cc27e923285789babbdf99",
+      "7d0afd282600a3ed692e9d142891e265a76df0bd",
+      "cbeac5deeb968b748d639bc10c97d55540bfed1c"
+    ],
+    "modified": "2026-12-23T05:05:31.638Z",
+    "name": "千亿个太阳 恒星的诞生、演变和衰亡 (鲁道夫·基彭哈恩) (Z-Library).pdf",
+    "description": "",
+    "tags": [],
+    "purpose": "教材",
+    "date": "2026-12-23"
   }
 ]
