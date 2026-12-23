@@ -540,5 +540,22 @@
     ],
     "purpose": "笔记",
     "date": "2026-12-23"
+  },
+  {
+    "id": "5588a02d-0c72-435e-8ede-565c0af5fcde",
+    "course": "problem-solving",
+    "base": "",
+    "original": "Lambda_calculus.pdf",
+    "raw": "/uploads/872b4364-a0d7-480d-b079-5f9c3401ec46.pdf",
+    "uploaded": "2026-12-23T05:17:03.503Z",
+    "bytes": 437079,
+    "modified": "2026-12-23T05:17:03.503Z",
+    "name": "Lambda_calculus.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "笔记",
+    "date": "2026-12-23"
   }
 ]
