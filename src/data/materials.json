@@ -446,5 +446,31 @@
     "tags": [],
     "purpose": "教材",
     "date": "2026-12-23"
+  },
+  {
+    "id": "c841eaec-ea76-4e58-ba1e-91ace66b41a0",
+    "course": "republic",
+    "base": "",
+    "original": "理想国 (柏拉图 顾寿观(tra ns) ‘) (Z-Library).pdf",
+    "raw": "/uploads/10f65f6d-1578-43ea-9a7c-a981e6ccdefb.pdf",
+    "uploaded": "2026-12-23T05:06:54.816Z",
+    "bytes": 33750731,
+    "parts": [
+      "1e15a787fd4242401c51da54e341e49dd8f645b0",
+      "bfbed176d014d4436ea35f65ae5e603297370e0b",
+      "713602b67a3517d99d5bb14aec1e5a62acf51117",
+      "50c4dff29957180df7b3ccc510d8257bd40b1360",
+      "bc337d682e7d1e98fca5d10a628de972ad5c2cee",
+      "292bb5bf80f342c8499072f9ed2b1e5023c5fd1c",
+      "4d186f3ecb7a4d7608f356479cc8d5a488f060bd",
+      "8d5f2d386efc55cad07d7c1bc3b25ec88c07ddd5",
+      "2d5ad9c0a88f4f8ce7a24c444a0c7a621cce90b9"
+    ],
+    "modified": "2026-12-23T05:06:54.816Z",
+    "name": "理想国 (柏拉图 顾寿观(tra ns) ‘) (Z-Library).pdf",
+    "description": "",
+    "tags": [],
+    "purpose": "教材",
+    "date": "2026-12-23"
   }
 ]
