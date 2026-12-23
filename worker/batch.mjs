@@ -1,5 +1,5 @@
 import {zipSync} from 'fflate';
-import {courses,purposes,requireInput} from './core.mjs';
+import {paths,courses,purposes,requireInput} from './core.mjs';
 
 export async function batch(db,form){
   const get=k=>String(form.get(k)||'').trim();
@@ -46,7 +46,7 @@ export async function batch(db,form){
         if(tags.length||get('clearTags'))r.tags=tags;
       }
       if(op==='delete'){
-        if(/^\/uploads\/[0-9a-f-]{36}\.\w+$/.test(r.raw))deletions.push('static'+r.raw);
+        deletions.push(...paths(r));
         r.deleted=true;
       }
       r.modified=new Date().toISOString();

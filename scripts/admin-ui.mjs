@@ -5,7 +5,13 @@ import {Readable} from 'node:stream';
 import {unzipSync} from 'fflate';
 import assert from 'node:assert/strict';
 import {handler} from '../worker/index.mjs';
-import records from '../src/data/materials.json' with {type:'json'};
+// Stable fixtures keep pagination and ZIP checks independent of the public catalog.
+const records=Array.from({length:5},(_,i)=>({
+  id:'fixture'+i,course:'calculus',name:'tangent'+i+'.pdf',original:'tangent.pdf',
+  raw:'/materials/tangent.pdf',bytes:0,tags:[],purpose:'其他',uploaded:'2026-01-01',date:'2026-01-01'
+}));
+const sample=await readFile('static/materials/tangent.pdf');
+for(const row of records)row.bytes=sample.length;
 
 const db={read:path=>readFile(path),head:'0',list:[...records,...records.map((r,i)=>({...r,id:"copy"+i,course:"linear-algebra",name:"副本"+r.name}))],commit(p){this.list=p.list;return this.head=String(Number(this.head)+1)}};
 const test=handler(async()=>true,async()=>db);

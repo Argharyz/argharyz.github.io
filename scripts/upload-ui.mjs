@@ -4,8 +4,11 @@ import {createServer} from 'node:http';
 import {Readable} from 'node:stream';
 import assert from 'node:assert/strict';
 import {handler} from '../worker/index.mjs';
+import {createHash} from 'node:crypto';
 
-const db={head:'0',list:[],commit(p){
+const db={head:'0',list:[],stage(bytes){
+  return createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+},commit(p){
   this.list=p.list;
   return this.head=String(Number(this.head)+1);
 }};
@@ -13,7 +16,7 @@ const app=handler(async()=>true,async()=>db);
 const server=createServer(async(req,res)=>{
   const request=new Request('http://'+req.headers.host+req.url,{method:req.method,headers:req.headers,
     ...(req.method==='POST'?{duplex:'half',body:Readable.toWeb(req)}:{})});
-  const result=await app(request,{ASSETS:{fetch:async()=>new Response(
+  const result=await app(request,{SESSION_KEY:'local-ui-test',ASSETS:{fetch:async()=>new Response(
     await readFile('worker/ui/'+(req.url==='/'?'index.html':'admin.js')),
     {headers:{'Content-Type':req.url==='/'?'text/html; charset=utf-8':'text/javascript'}})}});
   res.writeHead(result.status,Object.fromEntries(result.headers));res.end(Buffer.from(await result.arrayBuffer()));
@@ -32,13 +35,15 @@ try{
     const picker=page.locator('[name=file]');
     const chooseSize=bytes=>picker.evaluate((input,n)=>{
       const transfer=new DataTransfer();
-      transfer.items.add(new File([new Uint8Array(n)],'size.pdf'));
+      const bytes=new Uint8Array(n);
+      bytes.set(new TextEncoder().encode('%PDF-1.7'));
+      transfer.items.add(new File([bytes],'size.pdf'));
       input.files=transfer.files;
       input.dispatchEvent(new Event('change',{bubbles:true}));
       return input.validationMessage;
     },bytes);
-    assert.match(await chooseSize(20971521),/单文件最大 20 MB/);
-    assert.equal(await chooseSize(20971520),'');
+    assert.match(await chooseSize(104857601),/单文件最大 100 MB/);
+    assert.equal(await chooseSize(104857600),'');
     await picker.setInputFiles(files);
     await page.selectOption('[name=course]','linear-algebra');
     await page.selectOption('[name=purpose]','讲义');
@@ -70,14 +75,21 @@ try{
     assert.deepEqual(db.list[2].tags,['期末']);
     await page.locator('tbody button').filter({hasText:'编辑'}).first().click();
     assert.equal(await picker.evaluate(el=>el.multiple),false);
-    assert.match(await chooseSize(20971521),/单文件最大 20 MB/);
-    assert.equal(await chooseSize(20971520),'');
+    assert.match(await chooseSize(104857601),/单文件最大 100 MB/);
+    assert.equal(await chooseSize(104857600),'');
     await page.click('#cancel');
     await page.click('#add');
     await picker.setInputFiles([{...files[0],name:'single.txt'}]);
     await save();
     await page.waitForSelector('#editor',{state:'hidden'});
     assert.equal(db.list.length,4);
+    await page.click('#add');
+    await chooseSize(104857600);
+    await save();
+    await page.waitForSelector('#editor',{state:'hidden',timeout:60000});
+    assert.equal(db.list.at(-1).parts.length,25);
+    assert.equal(db.list.at(-1).bytes,104857600);
+    console.log(width,'100 MiB browser upload passed');
     console.log(width,'batch, retry, overrides, single upload passed');
     await page.close();
   }

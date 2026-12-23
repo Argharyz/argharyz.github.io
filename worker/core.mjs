@@ -1,4 +1,12 @@
-export const limit=20*1024*1024;
+export const limit=100*1024*1024;
+export const directLimit=20*1024*1024;
+export const partSize=4*1024*1024;
+
+export function paths(row){
+  if(!/^\/uploads\/[0-9a-f-]{36}\.[a-z]+$/.test(row.raw))return [];
+  if(!row.parts)return ['static'+row.raw];
+  return row.parts.map((_,i)=>'archive-parts/'+row.raw.slice(9)+'/'+i+'.part');
+}
 export const courses=['calculus','linear-algebra','college-english','problem-solving','republic','suns'];
 export const purposes=['笔记','习题','讲义','教材','试卷','参考答案','其他'];
 export const formats=['pdf','png','jpg','jpeg','webp','gif','md','mdx','tex','txt','docx','pptx','zip'];
@@ -6,7 +14,7 @@ export function requireInput(ok,message='资料格式不正确',status=400){
   if(!ok)throw Object.assign(new Error(message),{status});
 }
 const extension=name=>name.split('.').pop().toLowerCase();
-function validateFile(file,bytes){
+export function validateFile(file,bytes){
   const ext=extension(file.name);
   requireInput(formats.includes(ext),'不支持此文件格式');
   const header=String.fromCharCode(...bytes.subarray(0,12));
@@ -18,7 +26,7 @@ function validateFile(file,bytes){
     requireInput(!bytes.includes(0));
   }
 }
-export async function change(records,form){
+export async function change(records,form,staged){
   const get=k=>String(form.get(k)??'').trim();
   const course=get('course'),id=get('id'),op=get('action');
   requireInput(courses.includes(course)&&['create','update','delete'].includes(op));
@@ -26,9 +34,7 @@ export async function change(records,form){
   const old=list.find(r=>r.id===id&&r.course===course&&!r.deleted);
   requireInput(op==='create'?!id:!!old,'找不到资料',404);
   const additions=[],deletions=[];
-  const remove=()=>{
-    if(/^\/uploads\/[0-9a-f-]{36}\.[a-z]+$/.test(old.raw))deletions.push('static'+old.raw);
-  };
+  const remove=()=>deletions.push(...paths(old));
   if(op==='delete'){
     requireInput(get('confirm')===old.name,'请输入完整显示名称确认删除');
     remove();
@@ -43,13 +49,23 @@ export async function change(records,form){
     requireInput(tags.length<=24&&tags.every(t=>t.length<=40),'标签过多或过长');
     const row=old||{id:crypto.randomUUID(),course,base:''};
     const file=form.get('file');
-    if(file instanceof File && file.name){
-      requireInput(file.size<=limit,'文件过大，单文件最大 20 MB（20 MiB）',413);
+    if(staged){
+      requireInput(valid(staged.original)&&staged.original.includes('.'));
+      if(old)remove();
+      row.original=staged.original;
+      row.raw='/uploads/'+crypto.randomUUID()+'.'+extension(row.original);
+      row.uploaded=new Date().toISOString();
+      row.bytes=staged.bytes;
+      row.parts=staged.parts;
+      paths(row).forEach((path,i)=>additions.push({path,sha:row.parts[i]}));
+    }else if(file instanceof File && file.name){
+      requireInput(file.size<=directLimit,'请刷新后使用分片上传，单文件最大 100 MiB',413);
       requireInput(file.size>0,'不能上传空文件');
       requireInput(valid(file.name)&&file.name.includes('.'),'文件名无效');
       const bytes=new Uint8Array(await file.arrayBuffer());
       validateFile(file,bytes);
       if(old)remove();
+      delete row.parts;
       row.original=file.name;
       row.raw='/uploads/'+crypto.randomUUID()+'.'+extension(file.name);
       row.uploaded=new Date().toISOString();

@@ -25,7 +25,7 @@ export async function listFiles(course:Course){
     raw:'/'+f.path.split('/').map(encodeURIComponent).join('/'),source:'static/'+f.path,
     view:'',kind:preview(f.path.split('.').pop()!.toLowerCase())
   }));
-  type RecordRow={id:string;course:string;original:string;raw:string;name:string;purpose:string;tags:string[];description:string;date:string;uploaded:string;deleted?:boolean;base?:string};
+  type RecordRow={parts?:string[];bytes?:number;id:string;course:string;original:string;raw:string;name:string;purpose:string;tags:string[];description:string;date:string;uploaded:string;deleted?:boolean;base?:string};
   const entries:RecordRow[]=records;
   const indexed=entries.filter(r=>r.course===course.slug);
   const defaults=[...notes.filter(n=>n.view.startsWith(course.href)),...assets].filter(f=>!entries.some(r=>r.base===f.raw)).map(f=>({
@@ -40,7 +40,7 @@ export async function listFiles(course:Course){
   return Promise.all([...defaults,...listed].map(async f=>{
     const type=f.source.split('.').pop()!.toUpperCase();
     if(!f.name.toUpperCase().endsWith('.'+type))throw Error('Invalid download name '+f.name);
-    const bytes=(await stat(f.source)).size;
+    const bytes='parts' in f&&f.parts&&f.bytes?f.bytes:(await stat(f.source)).size;
     return {...f,type,bytes,size:size(bytes)};
   }));
 }

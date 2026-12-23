@@ -13,8 +13,8 @@ const course=field('course'),item=field('id'),upload=field('file');
 const body=document.querySelector('#body'),edit=document.querySelector('#edit'),remove=document.querySelector('#remove');
 let data,current,busy=false;
 let pending=[];
-const fileLimit=20*1024*1024;
-const fileError=file=>file.size>fileLimit?'文件过大，单文件最大 20 MB（20 MiB）':!file.size?'不能上传空文件':'';
+const fileLimit=100*1024*1024;
+const fileError=file=>file.size>fileLimit?'文件过大，单文件最大 100 MB（100 MiB）':!file.size?'不能上传空文件':'';
 const queue=document.querySelector('#queue'),progress=document.querySelector('#progress');
 const submit=form.querySelector('[type=submit]');
 function showProgress(message,state,done=0){
@@ -56,7 +56,8 @@ function refresh(){
 }
 async function request(path,options){
   const res=await fetch(path,options);
-  const value=await res.json().catch(()=>{throw Error(res.status===413?'请求过大，单文件最大 20 MB':'服务返回异常（HTTP '+res.status+'），请刷新核对提交结果')});
+  if(res.ok&&path.startsWith('/api?source=')&&res.headers.get('Content-Type')?.startsWith('text/plain'))return {text:await res.text()};
+  const value=await res.json().catch(()=>{throw Error(res.status===413?'请求过大，单文件最大 100 MB':'服务返回异常（HTTP '+res.status+'），请刷新核对提交结果')});
   if(!res.ok)throw Object.assign(Error(value.error||'访问失败'),{status:res.status});
   return value;
 }
@@ -131,7 +132,7 @@ function describe({summary,file,controls,state}){
 function refreshCount(){
   $('#info').textContent='待上传 '+pending.length+' 份';
   const invalid=pending.filter(p=>fileError(p.file));
-  if(invalid.length)$('#info').textContent+='，其中 '+invalid.length+' 份将跳过（空文件或超过 20 MiB）';
+  if(invalid.length)$('#info').textContent+='，其中 '+invalid.length+' 份将跳过（空文件或超过 100 MiB）';
   submit.textContent='上传并公开 '+pending.length+' 份';
   field('public').checked=false;
 }
@@ -146,6 +147,39 @@ form.addEventListener('invalid',e=>{
   const row=e.target.closest('details');
   if(row)row.open=true;
 },true);
+async function publish(args,completed=0,total=1){
+  const file=args.get('file'),headers={'X-Archive-Action':'save'};
+  if(!file||file.size<=20*1024*1024)return request('/api',{method:'POST',body:args,headers});
+  if(fileError(file))throw Object.assign(Error(fileError(file)),{status:413});
+  const post=(op,body,extra)=>request('/api?upload='+op,{method:'POST',body,headers:{...headers,...extra}});
+  let {ticket,partSize}=await post('start',JSON.stringify({
+    original:file.name,bytes:file.size,head:args.get('head'),confirm:args.get('public')
+  }),{'Content-Type':'application/json'});
+  let offset=0;
+  while(offset<file.size){
+    let end=Math.min(offset+partSize,file.size);
+    // Keep complete UTF-8 characters in each independently validated text part.
+    if(end<file.size&&/\.(txt|mdx?|tex)$/i.test(file.name)){
+      const edge=new Uint8Array(await file.slice(end-3,end+1).arrayBuffer());
+      for(let i=3;i>0&&(edge[i]&192)===128;i--)end--;
+    }
+    for(let attempt=0;;attempt++){
+      try{
+        const receipt=await post('part',file.slice(offset,end),{'X-Upload':ticket,'X-Offset':String(offset)});
+        ticket=receipt.ticket;
+        break;
+      }catch(e){
+        if(attempt>=2||e.status<500)throw e;
+        await new Promise(resolve=>setTimeout(resolve,800*(attempt+1)));
+      }
+    }
+    offset=end;
+    const fraction=offset/file.size;
+    showProgress(file.name+' · '+(offset===file.size?'正在提交…':Math.floor(fraction*100)+'%'),'batch',(completed+fraction)/total);
+  }
+  args.delete('file');
+  return post('finish',args,{'X-Upload':ticket});
+}
 async function uploadQueue(){
   if(busy)return;
   busy=true;
@@ -165,7 +199,7 @@ async function uploadQueue(){
       args.set('public',field('public').checked?'yes':'');
       try{
         if(fileError(file))throw Object.assign(Error(fileError(file)),{status:413});
-        const result=await request('/api',{method:'POST',body:args,headers:{'X-Archive-Action':'save'}});
+        const result=await publish(args,lines.length,total);
         head=result.sha;saved();
         lines.push('✓ '+file.name);
         pending=pending.filter(p=>p!==entry);
@@ -199,8 +233,12 @@ async function uploadQueue(){
 edit.onclick=async()=>{
   const row=current;
   try{
-    const value=await request('/api?source='+encodeURIComponent(row.id)+'&course='+course.value+'&head='+data.head);
-    if(current===row&&!upload.files.length){body.value=value.text;body.hidden=false;edit.hidden=true}
+    const path='/api?source='+encodeURIComponent(row.id)+'&course='+course.value+'&head='+data.head;
+    const chunks=[];
+    for(let i=0;i<(row.parts?.length||1);i++){
+      chunks.push((await request(path+'&part='+i)).text);
+    }
+    if(current===row&&!upload.files.length){body.value=chunks.join('');body.hidden=false;edit.hidden=true}
   }catch(e){status.textContent=e.message;scrollTo(0,0)}
 };
 async function save(action,confirmation){
@@ -217,7 +255,7 @@ async function save(action,confirmation){
   status.textContent='正在提交…';scrollTo(0,0);
   showProgress(args.has('file')?'正在上传并提交…':'正在提交…','working');
   try{
-    const result=await request('/api',{method:'POST',body:args,headers:{'X-Archive-Action':'save'}});
+    const result=await publish(args);
     saved();editor.close();form.hidden=true;
     status.textContent='已提交 '+result.sha.slice(0,8)+'，等待 Pages 构建。';
     await load();

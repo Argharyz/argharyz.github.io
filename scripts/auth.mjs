@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {generateKeyPair,exportJWK,exportPKCS8,SignJWT,jwtVerify} from 'jose';
 import worker from '../worker/index.mjs';
+import {repository} from '../worker/github.mjs';
 
 // Local-only issuers and requests. No production keys or repository writes.
 const access=await generateKeyPair('RS256');
@@ -22,6 +23,28 @@ globalThis.fetch=async(url,options)=>{
   assert.equal(options.headers.Authorization,'Bearer mock-installation');
   const root='https://api.github.com/repos/Argharyz/argharyz.github.io/';
   if(url===root+'git/ref/heads/main')return Response.json({object:{sha:'head'}});
+  if(url===root+'git/blobs'){
+    const payload=JSON.parse(await options.body.text());
+    assert.equal(payload.encoding,'base64');
+    assert.equal(atob(payload.content),'part');
+    return Response.json({sha:'a'.repeat(40)});
+  }
+  if(url===root+'git/commits/head')return Response.json({tree:{sha:'base'}});
+  if(url===root+'git/trees'){
+    const {tree,base_tree}=JSON.parse(options.body);
+    assert.equal(base_tree,'base');
+    assert.deepEqual(tree.map(t=>t.sha),[null,'a'.repeat(40),'a'.repeat(40)]);
+    return Response.json({sha:'tree'});
+  }
+  if(url===root+'git/commits'){
+    assert.deepEqual(JSON.parse(options.body).parents,['head']);
+    return Response.json({sha:'next'});
+  }
+  if(url===root+'git/refs/heads/main'){
+    assert.equal(options.method,'PATCH');
+    assert.deepEqual(JSON.parse(options.body),{sha:'next',force:false});
+    return Response.json({object:{sha:'next'}});
+  }
   assert.equal(url,root+'contents/src/data/materials.json?ref=head');
   return Response.json({type:'file',size:2,encoding:'base64',content:btoa('[]')});
 };
@@ -37,6 +60,13 @@ assert.equal(installs,0);
 const response=await visit(env.ADMIN_EMAIL);
 assert.equal(response.status,200);
 assert.equal(installs,1);
+const staged=await repository(env,true);
+const bytes=new TextEncoder().encode('part');
+const sha=await staged.stage(bytes);
+const git=await repository(env);
+assert.equal(await git.commit({additions:[{path:'archive-parts/file/0.part',sha},
+  {path:'src/data/materials.json',bytes}],deletions:['static/uploads/old.pdf']}),'next');
+console.log('Verified simulated blob upload and non-forced tree commit');
 assert.equal((await response.json()).head,'head');
 console.log('Verified simulated Access identity, audience, expiry, app signature and single-repository grant');
 

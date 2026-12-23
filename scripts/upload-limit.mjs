@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {handler} from '../worker/index.mjs';
 import {commitBody} from '../worker/github.mjs';
-import {limit} from '../worker/core.mjs';
+import {directLimit as limit} from '../worker/core.mjs';
 
 assert.equal(limit,20971520);
 let writes=0;
