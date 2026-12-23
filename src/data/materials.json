@@ -659,5 +659,22 @@
     ],
     "purpose": "习题",
     "date": "2026-12-23"
+  },
+  {
+    "id": "c2bb9b88-6247-49ff-9420-74b515bc0bec",
+    "course": "calculus",
+    "base": "",
+    "original": "第4章复习题.pdf",
+    "raw": "/uploads/13027bec-64ed-47d3-921d-76c86c1db7d6.pdf",
+    "uploaded": "2026-12-23T07:59:17.845Z",
+    "bytes": 277488,
+    "modified": "2026-12-23T07:59:17.845Z",
+    "name": "第4章复习题.pdf",
+    "description": "",
+    "tags": [
+      "微积分"
+    ],
+    "purpose": "习题",
+    "date": "2026-12-23"
   }
 ]
