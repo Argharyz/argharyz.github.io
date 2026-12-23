@@ -81,12 +81,16 @@ const previous=globalThis.fetch;
 let userId=1;
 globalThis.fetch=async(url,opts)=>{
   if(url==='https://github.com/login/oauth/access_token'){
+    assert.equal(opts.redirect,'manual');
     const {code_verifier}=JSON.parse(opts.body);
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code_verifier));
     assert.equal(Buffer.from(hash).toString('base64url'),target.searchParams.get('code_challenge'));
     return Response.json({access_token:'test'});
   }
-  if(url==='https://api.github.com/user')return Response.json({id:userId});
+  if(url==='https://api.github.com/user'){
+    assert.equal(opts.redirect,'manual');
+    return Response.json({id:userId});
+  }
   return previous(url,opts);
 };
 assert.equal((await visitAdmin('/api')).status,403);

@@ -66,15 +66,16 @@ export function withLogin(protectedHandler){
       if(url.searchParams.has('error')||!url.searchParams.get('code')||url.searchParams.getAll('code').length!==1)return fail('authorization');
       let stage='exchange';
       try{
+        // Older workerd builds reject redirect: 'error' before dispatch. Reject 3xx via ok below.
         const response=await fetch('https://github.com/login/oauth/access_token',{
-          method:'POST',redirect:'error',headers:{Accept:'application/json','Content-Type':'application/json','User-Agent':'argharyz-archive'},
+          method:'POST',redirect:'manual',headers:{Accept:'application/json','Content-Type':'application/json','User-Agent':'argharyz-archive'},
           body:JSON.stringify({client_id:env.CLIENT_ID,client_secret:env.CLIENT_SECRET,code:url.searchParams.get('code'),code_verifier:flow.verifier,redirect_uri:callback})
         });
         if(!response.ok)return fail(stage,502,{httpStatus:response.status});
         const grant=await response.json();
         if(typeof grant.access_token!=='string'||!grant.access_token)return fail(stage,502,{reason:'no_token'});
         stage='profile';
-        const user=await fetch('https://api.github.com/user',{redirect:'error',headers:{Authorization:'Bearer '+grant.access_token,'User-Agent':'argharyz-archive'}});
+        const user=await fetch('https://api.github.com/user',{redirect:'manual',headers:{Authorization:'Bearer '+grant.access_token,'User-Agent':'argharyz-archive'}});
         if(!user.ok)return fail(stage,502,{httpStatus:user.status});
         const {id}=await user.json();
         if(!Number.isSafeInteger(id)||id<=0)return fail(stage,502,{reason:'invalid_id'});
