@@ -591,5 +591,22 @@
     ],
     "purpose": "笔记",
     "date": "2026-12-23"
+  },
+  {
+    "id": "fcb32a0f-e1d8-4e27-8363-3a4026f8a0a1",
+    "course": "problem-solving",
+    "base": "",
+    "original": "Regular Expression.pdf",
+    "raw": "/uploads/d2c0e45e-7b28-4e06-9934-f5ba87823833.pdf",
+    "uploaded": "2026-12-23T05:17:15.262Z",
+    "bytes": 78108,
+    "modified": "2026-12-23T05:17:15.262Z",
+    "name": "Regular Expression.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "笔记",
+    "date": "2026-12-23"
   }
 ]
