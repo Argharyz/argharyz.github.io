@@ -472,5 +472,22 @@
     "tags": [],
     "purpose": "教材",
     "date": "2026-12-23"
+  },
+  {
+    "id": "75d0b471-70c7-4247-b371-5ff2efd95491",
+    "course": "problem-solving",
+    "base": "",
+    "original": "Completeness.pdf",
+    "raw": "/uploads/7b16575b-35e6-4540-a317-8f43e0cdc405.pdf",
+    "uploaded": "2026-12-23T05:16:43.449Z",
+    "bytes": 75527,
+    "modified": "2026-12-23T05:16:43.449Z",
+    "name": "Completeness.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "笔记",
+    "date": "2026-12-23"
   }
 ]
