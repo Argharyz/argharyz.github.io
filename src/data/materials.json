@@ -608,5 +608,22 @@
     ],
     "purpose": "笔记",
     "date": "2026-12-23"
+  },
+  {
+    "id": "2428ad33-035f-4af9-83c8-2cc9b40cb906",
+    "course": "problem-solving",
+    "base": "",
+    "original": "Second-order Logic.pdf",
+    "raw": "/uploads/be845a23-aa1a-4c39-bb82-9a3351c449b9.pdf",
+    "uploaded": "2026-12-23T05:17:18.753Z",
+    "bytes": 62635,
+    "modified": "2026-12-23T05:17:18.753Z",
+    "name": "Second-order Logic.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "笔记",
+    "date": "2026-12-23"
   }
 ]
