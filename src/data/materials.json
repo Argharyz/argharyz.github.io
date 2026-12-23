@@ -489,5 +489,22 @@
     ],
     "purpose": "笔记",
     "date": "2026-12-23"
+  },
+  {
+    "id": "c760d8ee-0d35-4a80-bda1-654f088b1cdd",
+    "course": "problem-solving",
+    "base": "",
+    "original": "Double Counting.pdf",
+    "raw": "/uploads/51df02cf-491d-4c90-b152-6ba82aab82ed.pdf",
+    "uploaded": "2026-12-23T05:16:47.514Z",
+    "bytes": 234669,
+    "modified": "2026-12-23T05:16:47.514Z",
+    "name": "Double Counting.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "笔记",
+    "date": "2026-12-23"
   }
 ]
