@@ -523,5 +523,22 @@
     ],
     "purpose": "笔记",
     "date": "2026-12-23"
+  },
+  {
+    "id": "288d9cf0-cdcf-47b6-ab4d-c415de266de0",
+    "course": "problem-solving",
+    "base": "",
+    "original": "Hilbert.pdf",
+    "raw": "/uploads/4acc9c54-3347-48fb-989e-73860cc9487c.pdf",
+    "uploaded": "2026-12-23T05:16:59.865Z",
+    "bytes": 34982,
+    "modified": "2026-12-23T05:16:59.865Z",
+    "name": "Hilbert.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "笔记",
+    "date": "2026-12-23"
   }
 ]
