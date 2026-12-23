@@ -557,5 +557,22 @@
     ],
     "purpose": "笔记",
     "date": "2026-12-23"
+  },
+  {
+    "id": "54dbbf17-ffbd-4962-b825-e01be889718b",
+    "course": "problem-solving",
+    "base": "",
+    "original": "Natural Numbers.pdf",
+    "raw": "/uploads/af07ee3a-ee3e-4b1c-a9a1-1d87c5489701.pdf",
+    "uploaded": "2026-12-23T05:17:07.947Z",
+    "bytes": 41187,
+    "modified": "2026-12-23T05:17:07.947Z",
+    "name": "Natural Numbers.pdf",
+    "description": "",
+    "tags": [
+      "问题求解"
+    ],
+    "purpose": "笔记",
+    "date": "2026-12-23"
   }
 ]
