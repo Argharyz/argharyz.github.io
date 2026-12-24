@@ -694,5 +694,22 @@
     "purpose": "试卷",
     "date": "2026-12-24",
     "deleted": true
+  },
+  {
+    "id": "c98b3cc1-11fb-44d6-b4b4-93bf13f37114",
+    "course": "linear-algebra",
+    "base": "",
+    "original": "Linear_Algebra_Mock_B.pdf",
+    "raw": "/uploads/c18ef9bc-1f8a-46e3-815a-6ddd9a1b5412.pdf",
+    "uploaded": "2026-12-24T12:18:13.776Z",
+    "bytes": 153614,
+    "modified": "2026-12-24T12:18:13.776Z",
+    "name": "Linear_Algebra_Mock_B.pdf",
+    "description": "",
+    "tags": [
+      "线性代数"
+    ],
+    "purpose": "试卷",
+    "date": "2026-12-24"
   }
 ]
