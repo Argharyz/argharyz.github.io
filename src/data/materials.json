@@ -676,5 +676,22 @@
     ],
     "purpose": "习题",
     "date": "2026-12-23"
+  },
+  {
+    "id": "1c5db9a3-44bf-471d-a0e8-255c16b89d3d",
+    "course": "linear-algebra",
+    "base": "",
+    "original": "期末模拟A.pdf",
+    "raw": "/uploads/3e9e4cb5-5aed-4865-b0bc-c1a130813035.pdf",
+    "uploaded": "2026-12-24T12:12:24.845Z",
+    "bytes": 121792,
+    "modified": "2026-12-24T12:12:24.845Z",
+    "name": "期末模拟A.pdf",
+    "description": "",
+    "tags": [
+      "线性代数"
+    ],
+    "purpose": "试卷",
+    "date": "2026-12-24"
   }
 ]
