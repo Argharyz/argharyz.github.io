@@ -1,6 +1,7 @@
 ---
 import {seq,star,xy} from '../emblems/geometry';
 import {curve,fixed} from '../emblems/studies';
+import {maze} from '../emblems/maze';
 import {mark} from '../emblems/motion';
 interface Props {id:string}
 const {id}=Astro.props;
@@ -22,17 +23,17 @@ const banks=['M-7-5Q-25-7-48-1','M14 9Q34 3 53 11','M-18 20Q-40 14-50 23','M31 2
   <circle cx={fixed} cy={curve(fixed)} r="3.55" fill="var(--ink)" stroke="var(--base)" stroke-width="1"/>
   <circle r="4.5" class="gold" stroke-width="2.4" {...mark('approach')}/>
 </>:id==='problem-solving'? <>
-  <path stroke-width="2.7" d="M-42 18V-42H42V42H-42V30"/>
-  <path d="M-42-18H-30V6H-42M-30-18V-30H-6V-18H6V-6H18V6H6V-6H-6V6H-18M-18-6V-30
-    M6-42V-30H18V-18H30V18H-18V6 M18 18V30H-6V42 M-30 42V30H-18V42
-    M-42 18H-30M-6 18V30M30 30H42M30-30H42M30-6H42"/>
-  <path class="fine gold" d="M-35-34H-30M-36-30V-25M-14 35H-11M24 30V36M24-36H29"/>
-  <g stroke="var(--gold)" stroke-width="3.25">
-    <path {...mark('probe')}/>
-    <path {...mark('solution')}/>
+  <g stroke="var(--ink)">
+    <path d={maze.rim} stroke-width="2.7"/>
+    <path d={maze.walls}/>
   </g>
-  <circle class="solid" r="3.55" {...mark('seeker')}/>
-  <path class="solid" d={star} {...mark('solved')}/>
+  <g stroke="var(--gold)">
+    <path d={maze.route} pathLength="1" stroke-width="3" stroke-dasharray="1 2" {...mark('solution')}/>
+    <path d={maze.route} pathLength="1" stroke-width="5.6" stroke-dasharray=".0001 2" {...mark('seeker')}/>
+  </g>
+  <g transform={'translate('+maze.exit+')'}>
+    <path class="solid" d={star} {...mark('solved')}/>
+  </g>
 </>:id==='college-english'? <>
   <path class="fine" stroke-dasharray="2 4" opacity=".65" d="M-46 10H47M-50 21H50"/>
   <path d="M-43 26H43M-34 34H31" class="fine"/>

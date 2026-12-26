@@ -1,4 +1,4 @@
-import {draw,phase,round,trail,xy,type Point,type Track} from './geometry';
+import {draw,phase,round,xy,type Point,type Track} from './geometry';
 
 export const fixed=-16;
 export const curve=(x:number)=>13-.022*x*x;
@@ -14,15 +14,9 @@ function secant(t:number){
   return 'M'+xy(x,m*x+c)+'L'+xy(y,m*y+c);
 }
 
-// A blind alley, backtracking to the junction, then the central chamber.
-const probe=trail([[-50,24],[-24,24],[-24,0],[-24,-24]]);
-const solve=trail([[-24,0],[-12,0],[-12,-24],[12,-24],[12,-12],[24,-12],[24,12],[0,12],[0,0]]);
-function progress(t:number){
-  return phase(t,0,.3)-24/74*phase(t,.31,.45);
-}
-function position(t:number){
-  return t<.45?probe(progress(t)):solve(phase(t,.45,.96));
-}
+// Both dashes follow the same normalized path; reserve the last 400 ms for the star.
+const arrival=.83;
+const progress=(t:number)=>phase(t,0,arrival);
 
 // The quill follows the exact de Casteljau endpoint of the last stroke.
 const letters:Point[][]=[
@@ -54,13 +48,12 @@ export const studies:Record<string,Track>={
     return {d:'M'+xy(fixed,curve(fixed))+'H'+round(x)+'V'+round(curve(x)),opacity:round(1-phase(t,.72,.97))};
   },
   projection:t=>({d:'M'+xy(moving(t),curve(moving(t)))+'V27'}),
-  probe:t=>({d:probe(progress(t)).d}),
-  solution:t=>({d:solve(phase(t,.45,.96)).d,opacity:t>.45?1:0}),
-  seeker:t=>{
-    const {cx,cy}=position(t);
-    return {cx,cy,opacity:round(1-phase(t,.91,.98))};
+  solution:t=>draw(progress(t)),
+  seeker:t=>({'stroke-dashoffset':-round(progress(t)),opacity:round(1-phase(t,arrival,.89))}),
+  solved:t=>{
+    const flash=phase(t,arrival,.9)-phase(t,.9,1);
+    return {transform:'scale('+round(3.55+1.25*flash)+')',opacity:round(.82+.18*flash)};
   },
-  solved:t=>({transform:'scale('+round(3.6+1.4*phase(t,.86,1))+')'}),
   pen:t=>{
     const {x,y}=flourish(t);
     return {transform:'translate('+xy(x,y)+')'};
