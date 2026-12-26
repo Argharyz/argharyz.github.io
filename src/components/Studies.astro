@@ -1,0 +1,71 @@
+---
+import {seq,star,xy} from '../emblems/geometry';
+import {curve,fixed} from '../emblems/studies';
+import {mark} from '../emblems/motion';
+interface Props {id:string}
+const {id}=Astro.props;
+const parabola='M'+xy(-48,curve(-48))+'Q0 '+(26-curve(48))+' '+xy(48,curve(48));
+const river='M6-6C32 0-27 5-9 15S30 23 22 33S-10 38-12 51';
+const banks=['M-7-5Q-25-7-48-1','M14 9Q34 3 53 11','M-18 20Q-40 14-50 23','M31 25Q37 19 48 20','M-29 38Q-20 29-8 30'];
+---
+{id==='calculus'? <>
+  <path class="wash" stroke="none" d={parabola+'V27H-48Z'}/>
+  <path d="M-53 27H53L48 24M53 27 48 30M0 43V-53L-3-48M0-53 3-48" class="fine"/>
+  <path d="M-40 25V29M-20 25V29M20 25V29M40 25V29M-2-13H2M-2-33H2" class="fine"/>
+  <path d={parabola} stroke-width="2.9"/>
+  <g class="fine" stroke-dasharray="2 3">
+    <path d={'M'+xy(fixed,curve(fixed))+'V27'}/>
+    <path {...mark('projection')}/>
+    <path class="gold" {...mark('increment')}/>
+  </g>
+  <path class="gold" stroke-width="2.45" {...mark('secant')}/>
+  <circle cx={fixed} cy={curve(fixed)} r="3.55" fill="var(--ink)" stroke="var(--base)" stroke-width="1"/>
+  <circle r="4.5" class="gold" stroke-width="2.4" {...mark('approach')}/>
+</>:id==='problem-solving'? <>
+  <path stroke-width="2.7" d="M-42 18V-42H42V42H-42V30"/>
+  <path d="M-42-18H-30V6H-42M-30-18V-30H-6V-18H6V-6H18V6H6V-6H-6V6H-18M-18-6V-30
+    M6-42V-30H18V-18H30V18H-18V6 M18 18V30H-6V42 M-30 42V30H-18V42
+    M-42 18H-30M-6 18V30M30 30H42M30-30H42M30-6H42"/>
+  <path class="fine gold" d="M-35-34H-30M-36-30V-25M-14 35H-11M24 30V36M24-36H29"/>
+  <g stroke="var(--gold)" stroke-width="3.25">
+    <path {...mark('probe')}/>
+    <path {...mark('solution')}/>
+  </g>
+  <circle class="solid" r="3.55" {...mark('seeker')}/>
+  <path class="solid" d={star} {...mark('solved')}/>
+</>:id==='college-english'? <>
+  <path class="fine" stroke-dasharray="2 4" opacity=".65" d="M-46 10H47M-50 21H50"/>
+  <path d="M-43 26H43M-34 34H31" class="fine"/>
+  <path d="M-25 42Q-12 36 0 42T25 42Q12 48 0 42T-25 42Z" class="gold fine"/>
+  <path class="solid" d={star} transform="translate(0 42) scale(5)"/>
+  <path class="gold" stroke-width="2" d="M17 20Q39 19 39 9Q39 4 37 9Q34 17 19 15"/>
+  <path stroke="var(--ink)" stroke-width="2.25" {...mark('calligraphy')}/>
+  <g {...mark('pen')}>
+    <path d="M0 0 3-11 9-8Z" class="solid"/>
+    <path class="paper" d="M5-10Q0-24 10-39L10-31 14-44Q22-53 32-56Q32-47 29-39L22-33 28-35Q24-18 8-12Z"/>
+    <path d="M6-12Q14-34 29-52M11-25 22-31M15-33 15-40M21-41 29-46M9-18 18-23" class="fine"/>
+    <path d="M3-13 10-10M2-10 8-7" class="gold" stroke-width="2.55"/>
+  </g>
+</>:id==='regional-ecology'? <>
+  <circle cx="-8" cy="-32" r="10.5" class="gold wash"/>
+  <g transform="translate(-8 -32)" class="fine gold">
+    {seq(7).map(i=><path d={i%2?'M0-14V-17':'M0-14V-21'} transform={'rotate('+(i*27-81)+')'}/>)}
+  </g>
+  <path d="M-54-6-32-31-16-15 1-23 10-16 26-38 51-8M-41-20-33-22-29-18-24-23M17-25 25-28 27-24 32-29" class="wash"/>
+  <path d="M-53-7Q-31-14-3-7T52-9M-15-15-21-10M10-16 3-6M27-23 20-11" class="fine"/>
+  {banks.map((d,i)=><>
+    <path class="fine" d={d}/>
+    <path class="gold" pathLength="1" stroke-dasharray="1" d={d} {...mark('bank',i)}/>
+  </>)}
+  <path class="fine" d="M1-5C14-2-30 4-15 17S21 25 16 31S-17 35-20 49 M12-5C40-1-19 5-4 13S35 22 28 34S-2 41-4 54"/>
+  <path d={river} class="gold fine" stroke-dasharray="1 4"/>
+  <path d={river} class="gold" stroke-width="2.65" stroke-dasharray="1" pathLength="1" {...mark('stream')}/>
+  {[[35,5],[46,8],[-45,19],[-34,16]].map(([x,y],i)=><g transform={'translate('+x+' '+y+')'}>
+    <g {...mark('grove',i)}>
+      <path class="paper" d="M-6-4 0-19 6-4Z"/>
+      <path d="M0 0V-11" class="fine"/>
+    </g>
+  </g>)}
+  <path class="paper" d="M-22 32V25L-16 20-10 25V32ZM-17 32V28"/>
+  {['M-37 35V28L-31 23-25 28V35Z','M14 15V9L20 4 26 9V15Z'].map((d,i)=><path d={d} class="gold" pathLength="1" stroke-dasharray="1" {...mark('village',i)}/>)}
+</>:null}

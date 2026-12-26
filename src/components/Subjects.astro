@@ -1,0 +1,85 @@
+---
+import {seq,star,polar,tau,xy} from '../emblems/geometry';
+import {traces} from '../emblems/subjects';
+import {mark} from '../emblems/motion';
+interface Props {id:string}
+const {id}=Astro.props;
+---
+{id==='mathematics'? <g transform="translate(0 3)">
+  <circle r="42" class="fine" stroke-dasharray="2 4" opacity=".75"/>
+  <path d="M42 0A42 42 0 1 1-42 0A42 42 0 1 1 42 0" class="gold" stroke-width="2.45"
+    pathLength="1" stroke-dasharray="1" {...mark('circumscribe')}/>
+  {seq(3).map(i=><g transform={'rotate('+120*i+')'}>
+    <path d={'M42 0L'+polar(42,tau/3)} class="fine" opacity=".6"/>
+    <path d={'M42 0L'+polar(42,tau/3)} stroke="var(--ink)" pathLength="1" stroke-dasharray="1" {...mark('chord',i)}/>
+    <circle class="paper gold" r="3.1" cx="42"/>
+  </g>)}
+  <path class="gold fine" d="M-12 0H12M0-12V12"/>
+  <g {...mark('compass')}>
+    <path d="M18-38V-48H24V-38M0 0 18-39 24-39 42 0 35-6 21-31 7-6Z" class="paper"/>
+    <path d="M7-21Q21-15 35-21M21-21V-15" class="gold"/>
+    <circle cx="21" cy="-37" r="6" class="paper"/>
+    <circle cx="21" cy="-37" r="2.6" class="solid"/>
+    <path class="fine" d="M3-8 7-6M35-6 39-8"/>
+  </g>
+  <circle class="solid" r="2.25"/>
+</g>:id==='computer-science'? <>
+  <g transform="rotate(45)">
+    <rect x="-29" y="-29" width="58" height="58" class="gold fine"/>
+    <path d="M-22-34H-34V-22M34 22V34H22"/>
+  </g>
+  <g class="fine">
+    {[-1,1].map(k=><g transform={'scale(1 '+k+')'}>
+      <path d="M-12 20V35L-21 44M0 20V51M12 20V35L21 44"/>
+      {[-1,0,1].map(x=><circle class="paper" cx={21*x} cy={x?44:51} r="2.45"/>)}
+    </g>)}
+  </g>
+  {traces.map((line,i)=><>
+    <path d={line(1).d}/>
+    <circle {...(i<3?{cx:line(0).cx,cy:line(0).cy}:{cx:line(1).cx,cy:line(1).cy})} r="3.2" class="paper"/>
+    <path class="gold" stroke-width="2.65" {...mark('signal',i)}/>
+    <circle class="solid" r="3.65" {...mark('pulse',i)}/>
+  </>)}
+  <path class="paper" d="M-21-12-12-21H21V21H-21Z"/>
+  <rect class="wash gold" width="28" height="28" x="-14" y="-14"/>
+  <path d="M-8-7 0 0-8 7M0-7 8 0 0 7" stroke-width="2.5"/>
+  <path d={star} class="solid" transform="scale(13)" {...mark('logic')}/>
+</>:id==='philosophy'? <>
+  <path d="M-45-4C-37 2-44 26-12 32Q-4 34 15 31C33 28 39 10 35 3L15-2Q4 3-12 1Z" class="wash"/>
+  <path d="M32 4C41-18 60-14 53 5Q50 14 34 19L36 13C54 6 50-15 36 6Z" class="paper"/>
+  <path d="M-19 31-23 37H23L17 31M-26 41H26M-45-4Q-38-8-28-4L-12 1M-36-5V-10"/>
+  <ellipse cx="8" cy="0" rx="18" ry="4.2" class="paper"/>
+  <path class="gold" d="M-37 9Q-8 16 34 9M-30 21Q0 28 31 20"/>
+  <path class="fine" d="M-30 15Q0 22 31 15" stroke-dasharray="1 4"/>
+  <path d="M-25 5Q-11 11 25 6M-13 28H14" class="fine"/>
+  <path class="gold wash" {...mark('kindle')}/>
+  <path d="M-36-9Q-39-16-34-22Q-31-15-36-9" class="solid"/>
+  <g class="gold">
+    {seq(6).map(i=><path d={'M'+xy(-21-i*.78,-19-i*2.96)+'L'+xy(39-11*i,-20-6.2*i)} stroke-width={i%2?1.2:1.85}
+      pathLength="1" stroke-dasharray="1" {...mark('insight',i)}/>)}
+    <path d={star} transform="translate(12 -34) scale(7)" class="solid"/>
+    <path d={star} transform="translate(-6 -47) scale(4)" class="solid"/>
+  </g>
+</>:id==='natural-sciences'? <g transform="rotate(27)">
+  <ellipse class="fine gold" rx="50" ry="15" stroke-dasharray="2 4"/>
+  <circle class="solid" r="3.5" cx="-50"/>
+  <path class="solid" d={star} transform="translate(50 0) scale(7)"/>
+  {seq(21).map(i=><path class={i%3?'fine':'gold'} {...mark('pair',i)}/>)}
+  <path stroke-width="3.1" {...mark('strand',0)}/>
+  <path class="gold" stroke-width="3.1" {...mark('strand',1)}/>
+  {seq(7).map(i=><circle r="2.75" class="paper" {...mark('nucleotide',i*3+1)}/>)}
+</g>:id==='general-education'? <>
+  <path d="M-11 40-14 46H14L11 40M-22 50H22M-29 54H29M0 37V40"/>
+  <g transform="translate(0 -7) rotate(23)">
+    <path d="M0-44A44 44 0 0 1 0 44M0-51V-38M0 38V50" stroke-width="2.5"/>
+    <circle r="38" class="wash"/>
+    <ellipse rx="17" ry="38" class="fine"/>
+    <path class="fine" d="M0-38V38M-38 0Q0 12 38 0M-32-20Q0-10 32-20M-32 20Q0 30 32 20"/>
+    <circle cy="-45" r="3" class="solid"/>
+    <path d="M-29 12Q-8-35 29-8" stroke-dasharray="1 4" stroke="var(--ink)"/>
+    <circle cx="-29" cy="12" r="3" class="solid"/>
+    <path class="gold" stroke-width="2.8" {...mark('voyage')}/>
+    <circle class="paper gold" r="3.2" {...mark('navigator')}/>
+    <path class="solid" d={star} {...mark('landfall')}/>
+  </g>
+</>:null}
