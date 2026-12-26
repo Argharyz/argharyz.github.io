@@ -727,5 +727,22 @@
     "tags": [],
     "purpose": "其他",
     "date": "2026-12-26"
+  },
+  {
+    "id": "dfca91f4-4498-4a6d-ae53-df92b0cac184",
+    "course": "linear-algebra",
+    "base": "",
+    "original": "MockC.pdf",
+    "raw": "/uploads/d55d25f1-34f6-4cad-b65b-1186ccca4381.pdf",
+    "uploaded": "2026-12-26T13:08:40.852Z",
+    "bytes": 67296,
+    "modified": "2026-12-26T13:08:40.852Z",
+    "name": "MockC.pdf",
+    "description": "",
+    "tags": [
+      "线性代数"
+    ],
+    "purpose": "试卷",
+    "date": "2026-12-26"
   }
 ]
