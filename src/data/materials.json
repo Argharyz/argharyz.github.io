@@ -711,5 +711,20 @@
     ],
     "purpose": "试卷",
     "date": "2026-12-24"
+  },
+  {
+    "id": "059c1601-04f2-4bd7-915d-7f4a295f69df",
+    "course": "regional-ecology",
+    "base": "",
+    "original": "广州区域社会变迁.pptx",
+    "raw": "/uploads/e2939b7d-3e98-4008-8047-0e7323e85e49.pptx",
+    "uploaded": "2026-12-26T02:29:14.879Z",
+    "bytes": 7201382,
+    "modified": "2026-12-26T02:29:14.879Z",
+    "name": "广州区域社会变迁.pptx",
+    "description": "",
+    "tags": [],
+    "purpose": "其他",
+    "date": "2026-12-26"
   }
 ]
