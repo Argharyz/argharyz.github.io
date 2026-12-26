@@ -61,7 +61,7 @@ a,button,select,input { transition:color var(--quick),background-color var(--qui
 button { font: inherit; cursor: pointer; background: none; padding: 0; border: 0; display: grid; place-items: center; width: 44px; height: 44px }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
 button:disabled { cursor:not-allowed;opacity:.48 }
-:is(button:enabled,select,a):active { background-color:var(--press) }
+:is(button:enabled,select,a):not(:where(header *)):active { background-color:var(--press) }
 select { cursor:pointer }
 :is(select,input[type=date]):is(:hover,:focus-visible) { border-color:var(--gold);background-color:var(--wash) }
 :is(.filters,#criteria) select:has(option:checked:not(:first-child)) { border-color:var(--gold);color:var(--accent);background-color:var(--wash) }

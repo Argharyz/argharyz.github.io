@@ -103,7 +103,86 @@ function butterfly(mesh:Mesh,t:number){
   }
 }
 
-const poses=[whale,swan,butterfly];
+// Two wing planes meet the shoulder above the breast. Leading fingers
+// start a stroke first. The membrane bows and the distal joints follow.
+function dragon(mesh:Mesh,t:number){
+  const turn=t*tau/15,beat=turn*7+.34*sin(turn*2);
+  const power=.62+.38*cos(turn-.5), bank=.07*sin(turn+.3);
+  const pitch=bank+.024*sin(beat-.5)*power;
+  const c=cos(pitch),s=sin(pitch);
+  const dx=21*sin(turn)+6*sin(turn*2),dy=11*sin(turn*2)-14*power*sin(beat-.7);
+  const nod=.09*sin(turn*2+.6)+.024*sin(beat-1);
+  for(let col=0;col<columns;col++){
+    const x=col*step-border;
+    const far=ramp(548,634,x);
+    const span=abs(x-596);
+    const fraction=Math.min(1,span/(far>.5?325:492));
+    const phase=beat-.0027*span+far*.18;
+    const down=power*(.4+.6*sin(phase));
+    const reach=1.05-.21*down+.10*cos(phase)*power;
+    const switchback=ramp(438,72,x);
+    const tail=sin(turn*4-(480-x)*.012)*switchback;
+    const head=ramp(677,826,x);
+    const claws=cos(beat-.9)*ramp(300,600,x);
+    for(let row=0;row<rows;row++){
+      const y=step*row-border;
+      const membrane=ramp(278,135,y)*(1-far)+ramp(198,65,y)*far;
+      const fold=ramp(265,112,y)*ramp(584,486,x)+ramp(219,65,y)*far;
+      const load=power*sin(phase-.006*(y-55));
+      const angle=membrane*(down-.24)*.23;
+      const stern=ramp(208,342,y);
+      const jaw=head*ramp(121,185,y);
+      const claw=ramp(327,426,y);
+      const u=x+(x-594)*membrane*(reach-1)*.59+(y-228)*angle
+        +stern*tail*12-(y-218)*jaw*nod+claw*claws*12;
+      const v=y+(232-y)*fold*(down-.22)*.32
+        +membrane*(fraction*(57-26*far)*(down-.24)+load*11+bank*(x-596)*.46)
+        +stern*(tail*41+switchback*8*sin(turn*4-x*.015))+(x-741)*jaw*nod+claw*claws*7;
+      place(mesh,row*stride+col*2,u,v,c,s,dx,dy);
+    }
+  }
+}
+
+// Feet meet a common ground line. A short crouch launches a ballistic hop,
+// then the ears and tail settle after the feet. The smile flattens in a blink.
+function pig(mesh:Mesh,t:number){
+  const beat=t*tau/6,phase=t%6,breath=sin(beat*2);
+  const flight=Math.max(0,Math.min(1,(phase-1.08)/.82));
+  const airborne=4*flight*(1-flight);
+  const squash=.083*Math.exp(-(((phase-1.03)/.15)**2))+
+    .061*Math.exp(-(((phase-1.96)/.135)**2));
+  const stretch=.035*airborne-squash+.013*breath;
+  const trot=ramp(3,3.5,phase)*ramp(5.5,5,phase);
+  const stridePhase=beat*11;
+  const pitch=.022*sin(beat*2+.4)+.086*sin(tau*flight)*airborne;
+  const c=cos(pitch),s=sin(pitch);
+  const dx=18*sin(beat)+9*sin(beat*3)*trot,dy=15-69*airborne-6*trot*abs(sin(stridePhase));
+  const flutter=.23*airborne*sin(5*flight)+.15*Math.exp(-(((phase-2.12)/.23)**2))+.042*sin(beat*5);
+  const wag=.29*sin(beat*8)+.14*sin(beat*13)+.28*airborne;
+  const blink=Math.exp(-(((phase-2.6)/.096)**2))+.78*Math.exp(-(((phase-5.18)/.095)**2));
+  for(let col=0;col<columns;col++){
+    const x=col*step-border;
+    const curl=ramp(722,817,x);
+    const side=x<380?-1:1;
+    const hinge=side<0?310:467;
+    const eye=ramp(58,30,Math.min(abs(x-282),abs(x-450)));
+    const leg=cos((x-307)*.024);
+    for(let row=0;row<rows;row++){
+      const y=step*row-border;
+      const ear=ramp(215,167,y)*ramp(100,139,y)*ramp(95,44,abs(x-(side<0?269:520)));
+      const lid=blink*eye*ramp(39,13,abs(y-222));
+      const foot=ramp(349,432,y);
+      const tail=curl*ramp(284,133,y);
+      const u=x-(x-485)*stretch*.57-(y-125)*ear*side*flutter-(y-146)*tail*wag+
+        foot*(21*trot*leg*sin(stridePhase)+airborne*(x-485)*.113);
+      const v=y+(y-425)*stretch+(x-hinge)*ear*side*flutter+Math.min(114,x-752)*tail*wag+
+        lid*(234-y)*.72-foot*(trot*18*Math.max(0,leg*cos(stridePhase))+airborne*12);
+      place(mesh,row*stride+col*2,u,v,c,s,dx,dy);
+    }
+  }
+}
+
+const poses=[whale,swan,butterfly,dragon,pig];
 export class Rig {
   readonly positions:Float32Array;
   private mesh=new Float32Array(stride*rows);

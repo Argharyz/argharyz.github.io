@@ -10,6 +10,16 @@ try{
  for(const [width,height,dpr] of [[1440,900,1],[768,1024,1],[390,844,2]]){
   const page=await browser.newPage({baseURL,viewport:{width,height},deviceScaleFactor:dpr,hasTouch:true,reducedMotion:'no-preference'});
   page.setDefaultTimeout(7000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+    const prototype=CanvasRenderingContext2D.prototype,paint=prototype.putImageData;
+    window.paintTimes=[];
+    prototype.putImageData=function(...args){
+      if(this.canvas.classList.contains('dust'))window.paintTimes.push(performance.now());
+      return paint.apply(this,args);
+    };
+  });
   await page.goto('/');
   await page.waitForFunction(()=>document.querySelector('.dust').width===innerWidth*devicePixelRatio);
   const label=()=>page.locator('.swarm').getAttribute('aria-label');
@@ -33,13 +43,23 @@ try{
     }
     return [bx/devicePixelRatio,by/devicePixelRatio];
   });
-  for(const name of ['Swan','Butterfly','Whale']){
+  for(const name of ['Swan','Butterfly','Dragon','Pig','Whale']){
     const [x,y]=await target();
     if(width<900)await page.touchscreen.tap(x,y);
     else await page.mouse.click(x,y);
     await page.waitForFunction(n=>document.querySelector('.swarm').ariaLabel.startsWith('The '+n),name);
-    await page.waitForTimeout(2100);
-    await page.screenshot({path:'.local/living/'+width+name+'.jpg',quality:93});
+    await page.waitForTimeout(1450);
+    if(name==='Dragon'||name==='Pig'){
+      await page.evaluate(()=>window.paintTimes.length=0);
+      await page.waitForTimeout(1400);
+      const fps=await page.evaluate(()=>{
+        const t=window.paintTimes;
+        return (t.length-1)*1000/(t.at(-1)-t[0]);
+      });
+      assert(Number.isFinite(fps)&&fps>0,'no frames');
+      console.log(width,name,'actual particle paints/s',fps.toFixed(1));
+    }
+    if(name==='Dragon'||name==='Pig')await page.screenshot({path:'.local/living/'+width+name+'.jpg',quality:93});
     await page.getByLabel('Pause animation').click();
     const frozen=await frame();
     await page.waitForTimeout(250);
@@ -54,6 +74,19 @@ try{
   await page.mouse.move(x,y);
   await page.mouse.down();await page.mouse.move(x+22,y);await page.mouse.move(x,y);await page.mouse.up();
   assert.equal(await label(),'The Whale. Next particle formation');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.getByLabel('Play animation').waitFor();
+  for(const name of ['Swan','Butterfly','Dragon','Pig','Whale']){
+    await page.locator('.swarm').press(name==='Pig'?'Space':'Enter');
+    await page.waitForTimeout(90);
+    assert.equal(await label(),'The '+name+'. Next particle formation');
+    if(name==='Dragon'||name==='Pig'){
+      const snapshot=await frame();
+      await page.waitForTimeout(180);
+      assert.deepEqual(await frame(),snapshot,'reduced motion should be still');
+    }
+  }
+  assert.deepEqual(errors,[]);
   await page.close();
  }
 }finally{await browser.close();await server?.stop()}

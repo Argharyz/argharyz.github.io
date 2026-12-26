@@ -1,6 +1,7 @@
 // Red controls sampling density, green marks gold ink.
 // The field is never displayed. Each visible star is drawn independently.
-export const names = ['The Whale', 'The Swan', 'The Butterfly'];
+import { dragonField, pigField, landmarks } from './creatures';
+export const names = ['The Whale', 'The Swan', 'The Butterfly', 'The Dragon', 'The Pig'];
 export type Point = { x: number; y: number; gold: boolean };
 export function randomStream(seed: number) {
   return () => {
@@ -57,7 +58,7 @@ function density(index: number) {
     line('M268 353 Q480 470 670 321 Q832 164 889 215',5,gold);
     line('M169 33 Q467 125 535 284',6,gold);
     line('M889 216 L968 235',12,gold);
-  } else {
+  } else if(index===2) {
     for (let side=0;side<2;side++) {
       ctx.setTransform(side ? -1:1,0,0,1,side?1000:0,0);
       const wing = 'M498 263 C411 105 244 51 108 31 C75 105 144 190 198 213 Q254 236 283 243 C172 278 212 402 302 394 Q314 403 292 457 Q329 447 354 382 Q416 400 496 267Z';
@@ -74,6 +75,8 @@ function density(index: number) {
     }
     fill('M500 199 Q476 228 500 363 Q524 228 500 199',255);
   }
+  if(index===3)dragonField(fill,line);
+  if(index===4)pigField(fill,line);
   return ctx.getImageData(0,0,1000,500).data;
 }
 export function form(index:number, count:number) {
@@ -84,7 +87,8 @@ export function form(index:number, count:number) {
     const x=random()*1000, y=random()*500;
     const p = (Math.floor(y)*1000+Math.floor(x))*4;
     if (random()*255 >= field[p]) continue;
-    const spread = Math.pow(random(),12)*92 + .95;
+    const detail=index===4&&x<538&&y>170&&y<366||index===3&&x>769;
+    const spread = Math.pow(random(),12)*(detail?14:92) + .95;
     points.push({x:x+spread*(random()-.5),y:y+spread*(random()-.5),gold:!!field[p+1] || random()<.054});
   }
   // Place the brightest stars along the back, head and leading edge of the flipper.
@@ -96,6 +100,7 @@ export function form(index:number, count:number) {
     ];
     ridge.forEach(([x,y],i)=>{points[i]={x,y,gold:true}});
   }
+  if(index>=3)landmarks(index,points);
   const mask=new Uint8Array(1000*500);
   for(let i=0;i<mask.length;i++)mask[i]=field[i*4];
   return {points,mask};

@@ -4,7 +4,7 @@ import { particleLayer } from './discs';
 import { LocalFlow } from './flow';
 import { drawSky, star, type Ink } from './sky';
 
-type Field = {rig:Rig; mask:Uint8Array; radius:Float32Array; gold:Uint8Array};
+type Field = {landmarks:number; rig:Rig; mask:Uint8Array; radius:Float32Array; gold:Uint8Array};
 const tau=2*Math.PI;
 
 export function mountSky(root:HTMLElement) {
@@ -26,6 +26,18 @@ export function mountSky(root:HTMLElement) {
   // overlapping discs once per formation, without a per-frame neighbour pass.
   function prepare(index:number):Field {
     const {points,mask}=form(index,count);
+    // Exchange positions, never particles. The face stays legible even
+    // when a large twinkling star would land on an eye or a nostril.
+    if(index===3||index===4){
+      let spare=25;
+      for(let i=25;i<count;i++){
+        if(seeds[i].twinkle<=.99)continue;
+        if(index===4?(points[i].x>518||points[i].y<183||points[i].y>350):points[i].x<780)continue;
+        while(spare<count&&(seeds[spare].twinkle>.99||(index===4?points[spare].x<532:points[spare].x>=760)))spare++;
+        if(spare===count)break;
+        const p=points[i];points[i]=points[spare];points[spare++]=p;
+      }
+    }
     const radius=new Float32Array(count);
     const heads=new Int32Array(280*160).fill(-1);
     const next=new Int32Array(count);
@@ -45,7 +57,7 @@ export function mountSky(root:HTMLElement) {
       radius[i]=seeds[i].r*(1-.16*overlap);
       next[i]=heads[bin];heads[bin]=i;
     }
-    return {rig:new Rig(index,points),mask,radius,gold:Uint8Array.from(points,p=>+p.gold)};
+    return {landmarks:index===0?21:25,rig:new Rig(index,points),mask,radius,gold:Uint8Array.from(points,p=>+p.gold)};
   }
   const forms:Field[]=[prepare(0)];
   let figure=0,target=forms[0],origin=target;
@@ -164,7 +176,7 @@ export function mountSky(root:HTMLElement) {
     if(resizePending) resize();
     const delta=last<0?0:now-last;
     // Give slower devices room for input and layout between expensive paints.
-    const interval=cost>13?30:transition<1||flow.active||figure===2?14:19;
+    const interval=cost>13?30:transition<1||flow.active||figure>=2?14:19;
     if(!dirty && last>=0 && delta<interval) {
       schedule();return;
     }
@@ -176,7 +188,7 @@ export function mountSky(root:HTMLElement) {
     flow.advance(dt,scale);
     const mix=transition*transition*(3-2*transition),scatter=transition<1?Math.sin(mix*Math.PI):0;
     const size=Math.max(.58,scale),time=elapsed*.99;
-    const landmarks=figure===0?21:25;
+    const landmarks=transition===1?target.landmarks:Math.max(origin.landmarks,target.landmarks);
     target.rig.update(elapsed,reduced,count,sin!==0);
     if(transition<1)origin.rig.update(elapsed,false,count,sin!==0);
     const to=target.rig.positions,from=origin.rig.positions;
@@ -207,7 +219,11 @@ export function mountSky(root:HTMLElement) {
       const r=(origin.radius[i]+(target.radius[i]-origin.radius[i])*mix)*size*light;
       if(glint) {
         glints[n++]=x;glints[n++]=y;
-        glints[n++]=beacon?(i%5===4?15:6+seed.r*2)*size*light:r*3.7;
+        // Four extra beacons grow out of ordinary discs on the way out
+        // of the whale, then return to disc size on the last transition.
+        const strength=i<Math.min(origin.landmarks,target.landmarks)?1:i<target.landmarks?mix:1-mix;
+        const bright=(i%5===4?15:6+seed.r*2)*size*light;
+        glints[n++]=beacon?r+(bright-r)*strength:r*3.7;
         glints[n++]=gold||beacon?1:0;
       } else {
         left=Math.min(left,x);right=Math.max(right,x);
