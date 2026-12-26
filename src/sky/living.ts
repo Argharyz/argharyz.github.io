@@ -1,3 +1,4 @@
+import {PigRoll} from './roll.ts';
 import type { Point } from './figures';
 
 // Bind each point once to a 20-unit lattice in the original 1000 × 500 drawing.
@@ -105,22 +106,34 @@ function butterfly(mesh:Mesh,t:number){
 
 // Two wing planes meet the shoulder above the breast. Leading fingers
 // start a stroke first. The membrane bows and the distal joints follow.
-function dragon(mesh:Mesh,t:number){
-  const turn=t*tau/15,beat=turn*7+.34*sin(turn*2);
+function dragon(mesh:Mesh,t:number,portrait:boolean,action=-1){
+  const charge=ramp(0,1.55,action)*(1-ramp(1.55,2.25,action));
+  const blow=ramp(1.5,2.12,action)*(1-ramp(4.14,5.02,action));
+  const open=ramp(1.44,1.94,action)*(1-ramp(4.4,5.12,action));
+  const bankAway=ramp(0,1.92,action)*(1-ramp(4.82,6.55,action));
+  const recoil=ramp(1.66,1.96,action)*(1-ramp(1.96,2.45,action));
+  // Slow on approach, catch up on the glide out. Keep the free flight
+  // phase continuous underneath the accent stroke.
+  const turn=(t-.8*charge-.8*blow)*tau/15,beat=turn*7+.34*sin(turn*2);
+  const zoom=1-(portrait?.26:.21)*bankAway;
   const power=.62+.38*cos(turn-.5), bank=.07*sin(turn+.3);
   const pitch=bank+.024*sin(beat-.5)*power;
-  const c=cos(pitch),s=sin(pitch);
-  const dx=21*sin(turn)+6*sin(turn*2),dy=11*sin(turn*2)-14*power*sin(beat-.7);
-  const nod=.09*sin(turn*2+.6)+.024*sin(beat-1);
+  const c=cos(pitch)*zoom,s=sin(pitch)*zoom;
+  const dx=21*sin(turn)+6*sin(turn*2)-100*bankAway-9*recoil,dy=11*sin(turn*2)-14*power*sin(beat-.7)+14*charge-17*recoil;
+  const nod=.09*sin(turn*2+.6)+.024*sin(beat-1)-.21*charge+.085*blow;
   for(let col=0;col<columns;col++){
     const x=col*step-border;
     const far=ramp(548,634,x);
     const span=abs(x-596);
     const fraction=Math.min(1,span/(far>.5?325:492));
     const phase=beat-.0027*span+far*.18;
-    const down=power*(.4+.6*sin(phase));
-    const reach=1.05-.21*down+.10*cos(phase)*power;
+    const stroke=sin(4.75*(action-1.72)-.0016*span);
+    const lift=ramp(.22,1.35,action)*(1-ramp(1.48,1.97,action));
+    const down=power*(.4+.6*sin(phase))*(1-lift)*(1-blow)-.29*lift+blow*(.41+.56*stroke);
+    const chest=ramp(471,586,x)*ramp(750,625,x)*charge;
     const switchback=ramp(438,72,x);
+    const ripple=sin(6*(action-1.76)-.011*(486-x))*switchback*blow;
+    const reach=1.05-.21*down+.10*cos(phase)*power;
     const tail=sin(turn*4-(480-x)*.012)*switchback;
     const head=ramp(677,826,x);
     const claws=cos(beat-.9)*ramp(300,600,x);
@@ -133,11 +146,14 @@ function dragon(mesh:Mesh,t:number){
       const stern=ramp(208,342,y);
       const jaw=head*ramp(121,185,y);
       const claw=ramp(327,426,y);
+      const lower=ramp(850,933,x)*ramp(226,258,y)*open;
+      const extension=ramp(630,814,x)*ramp(78,164,y);
       const u=x+(x-594)*membrane*(reach-1)*.59+(y-228)*angle
-        +stern*tail*12-(y-218)*jaw*nod+claw*claws*12;
+        +stern*tail*12-(y-218)*jaw*nod+claw*claws*12+extension*(22*blow-24*charge)-lower*7;
       const v=y+(232-y)*fold*(down-.22)*.32
         +membrane*(fraction*(57-26*far)*(down-.24)+load*11+bank*(x-596)*.46)
-        +stern*(tail*41+switchback*8*sin(turn*4-x*.015))+(x-741)*jaw*nod+claw*claws*7;
+        +stern*(tail*41+switchback*8*sin(turn*4-x*.015))+(x-741)*jaw*nod+claw*claws*7
+        +chest*ramp(185,344,y)*17+lower*28+stern*ripple*17;
       place(mesh,row*stride+col*2,u,v,c,s,dx,dy);
     }
   }
@@ -146,13 +162,13 @@ function dragon(mesh:Mesh,t:number){
 // Feet meet a common ground line. A short crouch launches a ballistic hop,
 // then the ears and tail settle after the feet. The smile flattens in a blink.
 function pig(mesh:Mesh,t:number){
-  const beat=t*tau/6,phase=t%6,breath=sin(beat*2);
+  const phase=t%8.4,beat=phase*tau/8.4,breath=sin(beat*3);
   const flight=Math.max(0,Math.min(1,(phase-1.08)/.82));
   const airborne=4*flight*(1-flight);
   const squash=.083*Math.exp(-(((phase-1.03)/.15)**2))+
     .061*Math.exp(-(((phase-1.96)/.135)**2));
   const stretch=.035*airborne-squash+.013*breath;
-  const trot=ramp(3,3.5,phase)*ramp(5.5,5,phase);
+  const trot=ramp(7.35,7.65,phase)*ramp(8.32,8.05,phase);
   const stridePhase=beat*11;
   const pitch=.022*sin(beat*2+.4)+.086*sin(tau*flight)*airborne;
   const c=cos(pitch),s=sin(pitch);
@@ -188,9 +204,11 @@ export class Rig {
   private mesh=new Float32Array(stride*rows);
   private cells:Uint16Array;
   private weights:Float32Array;
-  private pose:typeof whale;
+  private pose:(typeof poses)[number];
+  private roll?:PigRoll;
   constructor(index:number,points:Point[]){
     this.pose=poses[index];
+    if(index===4)this.roll=new PigRoll(points);
     this.positions=new Float32Array(points.length*2);
     this.cells=new Uint16Array(points.length);
     this.weights=new Float32Array(points.length*2);
@@ -202,14 +220,14 @@ export class Rig {
       this.weights[2*i+1]=v-row;
     }
   }
-  update(t:number,still:boolean,count:number,portrait=false){
+  update(t:number,still:boolean,count:number,portrait=false,action=-1){
     const m=this.mesh;
     if(still){
       for(let i=0;i<m.length;i+=2){
         m[i]=(i%stride)*step/2-border-500;
         m[i+1]=Math.floor(i/stride)*step-border-250;
       }
-    }else this.pose(m,t,portrait);
+    }else this.pose(m,t,portrait,action);
     for(let i=0;i<count;i++){
       const a=this.cells[i],b=a+stride,j=i*2;
       const u=this.weights[j],v=this.weights[j+1];
@@ -217,11 +235,28 @@ export class Rig {
       this.positions[j]=x+(m[b]+(m[b+2]-m[b])*u-x)*v;
       this.positions[j+1]=y+(m[b+1]+(m[b+3]-m[b+1])*u-y)*v;
     }
+    this.roll?.apply(this.positions,t,still,count);
+  }
+
+  // Sample the same lattice that drives the upper lip, jaw and throat.
+  anchor(x:number,y:number,out:Float32Array,i:number){
+    const a=(y+border)/step*stride+(x+border)/step*2;
+    out[i]=this.mesh[a];out[i+1]=this.mesh[a+1];
   }
 
   // Invert only the grid cell under the pointer, then sample the original
   // density mask. A folded wing leaves the vacated background unclickable.
   hit(x:number,y:number,mask:Uint8Array){
+    if(this.roll?.active){
+      // Several depths project onto the same cell mid-roll. Hit the
+      // projected cloud instead of inverting a singular planar projection.
+      let near=0;
+      for(let i=0;i<this.positions.length;i+=2){
+        const d=(this.positions[i]-x)**2+(this.positions[i+1]-y)**2;
+        if(d<1e-5||d<225&&++near>=3)return true;
+      }
+      return false;
+    }
     const m=this.mesh;
     for(let row=0;row<rows-1;row++){
       for(let col=0;col<columns-1;col++){

@@ -8,11 +8,12 @@ const cases=[
   ['Swan',13.2,[[145,20],[968,235],[602,304],[856,203],[827,18],[84,307]]],
   ['Butterfly',9.6,[[108,31],[892,31],[500,265],[292,455],[500,350],[708,455]]],
   ['Dragon',15,[[91,183],[919,108],[592,254],[486,54],[24,317],[966,211],[787,103],[694,22],[228,219],[617,385]]],
-  ['Pig',6,[[221,168],[861,68],[482,239],[442,446],[265,220],[761,110],[318,297],[695,417],[567,181],[415,70]]]
+  ['Pig',8.4,[[221,168],[861,68],[482,239],[442,446],[265,220],[761,110],[318,297],[695,417],[567,181],[415,70]]]
 ];
 for(const [index,[name,period,anchors]] of cases.entries()){
   if(process.argv.length>2&&!process.argv.slice(2).includes(name))continue;
-  const points=anchors.map(([x,y])=>({x:x+.45,y:y+.45}));
+  const points=anchors.map(([x,y],i)=>({x:x+.45,y:y+.45,
+    part:name==='Pig'?[160,32,240,0,240,32,96,0,160,0][i]:0}));
   const mask=new Uint8Array(500000);
   for(const [x,y] of anchors)mask[y*1000+x]=1;
   const rig=new Rig(index,points);
@@ -27,7 +28,7 @@ for(const [index,[name,period,anchors]] of cases.entries()){
     const start=positions.slice();
     let last=positions.slice();
     for(let frame=0;frame<=period*60;frame++){
-      rig.update(frame/60,false,points.length,portrait);
+      rig.update(frame/60,false,points.length,portrait,frame/60-3.4);
       for(let i=0;i<positions.length;i+=2){
         const x=positions[i],y=positions[i+1];
         const screenX=x*Math.cos(angle)-y*Math.sin(angle);

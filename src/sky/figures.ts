@@ -2,7 +2,7 @@
 // The field is never displayed. Each visible star is drawn independently.
 import { dragonField, pigField, landmarks } from './creatures';
 export const names = ['The Whale', 'The Swan', 'The Butterfly', 'The Dragon', 'The Pig'];
-export type Point = { x: number; y: number; gold: boolean };
+export type Point = { x: number; y: number; gold: boolean; part?: number };
 export function randomStream(seed: number) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -14,13 +14,14 @@ function density(index: number) {
   map.width = 1000;
   map.height = 500;
   const ctx = map.getContext('2d')!;
+  let part=0; // Blue identifies independently posed pig features.
   const fill = (d: string, amount = 180) => {
-    ctx.fillStyle = 'rgb('+amount+',0,0)';
+    ctx.fillStyle = 'rgb('+amount+',0,'+part+')';
     ctx.fill(new Path2D(d));
   };
   function line(d: string, width: number, ink = '#ff0000') {
     ctx.lineWidth = width;
-    ctx.strokeStyle = ink;
+    ctx.strokeStyle = part?ink.slice(0,5)+part.toString(16):ink;
     ctx.stroke(new Path2D(d));
   }
   const gold = '#ffff00';
@@ -76,7 +77,7 @@ function density(index: number) {
     fill('M500 199 Q476 228 500 363 Q524 228 500 199',255);
   }
   if(index===3)dragonField(fill,line);
-  if(index===4)pigField(fill,line);
+  if(index===4)pigField(fill,line,value=>part=value);
   return ctx.getImageData(0,0,1000,500).data;
 }
 export function form(index:number, count:number) {
@@ -89,7 +90,7 @@ export function form(index:number, count:number) {
     if (random()*255 >= field[p]) continue;
     const detail=index===4&&x<538&&y>170&&y<366||index===3&&x>769;
     const spread = Math.pow(random(),12)*(detail?14:92) + .95;
-    points.push({x:x+spread*(random()-.5),y:y+spread*(random()-.5),gold:!!field[p+1] || random()<.054});
+    points.push({part:field[p+2],x:x+spread*(random()-.5),y:y+spread*(random()-.5),gold:!!field[p+1] || random()<.054});
   }
   // Place the brightest stars along the back, head and leading edge of the flipper.
   if(index===0) {

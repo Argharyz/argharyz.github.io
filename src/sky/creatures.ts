@@ -56,10 +56,12 @@ export function dragonField(fill:Fill,line:Line){
 
 }
 
-export function pigField(fill:Fill,line:Line){
+export function pigField(fill:Fill,line:Line,part:(id:number)=>void){
+  part(32);
   const coil='M737 178C835 103 828 32 786 58C739 88 838 144 861 68';
   line(coil,17);
   line(coil,5,gold);
+  part(0);
   // Far feet are lighter and a little shorter than the front pair.
   fill('M269 298L276 405C276 446 339 446 340 405L351 328Z M542 306L556 388C558 425 616 423 620 385L632 297Z',136);
   const body='M276 198C318 47 604 21 715 119C801 192 761 283 737 328L729 402C725 447 659 444 653 405L645 351Q567 372 490 374L480 426C472 473 404 470 402 427L398 361Q269 328 276 198Z';
@@ -70,11 +72,13 @@ export function pigField(fill:Fill,line:Line){
   line('M422 421Q440 431 460 419M669 402Q694 415 720 399M285 401Q308 414 334 399M567 388Q590 400 612 388',6,gold);
 
   // Cheeks, folded ears, eyes drawn with negative space and an oval snout.
+  part(96);
   const head='M205 223C227 141 311 99 414 116C514 127 589 209 559 297C533 371 426 390 316 367C213 343 181 287 205 223Z';
   line(head,29,'#080000');
   fill(head,65);
   line(head,8);
   line('M201 255Q210 146 349 117M365 376Q539 381 559 281',5,gold);
+  part(160);
   const ears='M326 128C305 71 249 102 221 168C204 209 286 200 307 151 M455 132C476 74 568 119 575 183C581 232 491 207 464 151';
   line(ears,29,shade);
   fill(ears,204);
@@ -82,7 +86,9 @@ export function pigField(fill:Fill,line:Line){
   line('M251 172Q266 132 303 121M481 132Q495 176 552 186',9,shade);
   const smile='M252 236C256 197 305 195 311 232M418 234C428 192 480 204 481 243';
   line(smile,47,'#020000');
+  part(240);
   line(smile,16);
+  part(96);
   const snout='M278 288C285 244 417 240 427 294C439 359 266 355 278 288Z';
   line(snout,27,'#080000');
   fill(snout,4);
@@ -102,6 +108,10 @@ const pigStars=[
   [714,276],[674,326],[609,341],[566,303],[632,182],[530,179],[552,244],[507,336],[470,373],[442,429],
   [311,405],[269,340],[214,299],[213,217],[590,393]
 ];
+const pigParts=[160,160,0,0,0,0,0,0,32,0,0,0,0,96,0,160,96,96,96,0,0,0,96,96,0];
 export function landmarks(index:number,points:Point[]){
-  (index===3?dragonStars:pigStars).forEach(([x,y],i)=>{points[i]={x,y,gold:true}});
+  (index===3?dragonStars:pigStars).forEach(([x,y],i)=>{
+    const part=index===4?pigParts[i]:0;
+    points[i]={x,y,gold:true,part};
+  });
 }

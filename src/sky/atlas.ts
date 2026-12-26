@@ -1,4 +1,5 @@
 import { form, randomStream } from './figures';
+import {StarFire} from './breath';
 import { Rig } from './living';
 import { particleLayer } from './discs';
 import { LocalFlow } from './flow';
@@ -69,6 +70,7 @@ export function mountSky(root:HTMLElement) {
   const dots=new Float32Array(count*4);
   let visible=false,focused=true,paused=false,reduced=motion.matches,dirty=true;
   let request=0,last=-1,elapsed=0,transition=1,cost=9;
+  let fire:StarFire|undefined,ignition=0,pigStart=0;
   let resizePending=true,lastDpr=0,densityCheck=0;
   const canAnimate=()=>visible && focused && !document.hidden && !reduced && !paused;
 
@@ -189,8 +191,11 @@ export function mountSky(root:HTMLElement) {
     const mix=transition*transition*(3-2*transition),scatter=transition<1?Math.sin(mix*Math.PI):0;
     const size=Math.max(.58,scale),time=elapsed*.99;
     const landmarks=transition===1?target.landmarks:Math.max(origin.landmarks,target.landmarks);
-    target.rig.update(elapsed,reduced,count,sin!==0);
-    if(transition<1)origin.rig.update(elapsed,false,count,sin!==0);
+    if(figure===3&&elapsed-ignition>6.6)ignition+=12+8*Math.random();
+    const action=elapsed-ignition;
+    const pigTime=Math.max(0,elapsed-pigStart);
+    target.rig.update(figure===4?pigTime:elapsed,reduced,count,sin!==0,action);
+    if(transition<1)origin.rig.update(origin===forms[4]?pigTime:elapsed,false,count,sin!==0,action);
     const to=target.rig.positions,from=origin.rig.positions;
     let n=0,trailCount=0,dotCount=0;
     // Clear the previous footprint too, including the last frame of a morph.
@@ -246,6 +251,7 @@ export function mountSky(root:HTMLElement) {
     prevLeft=left;prevTop=top;prevRight=right;prevBottom=bottom;
     lights(ctx,elapsed);
     drawAccents(n,landmarks,size,trailCount);
+    if(figure===3&&!reduced)fire?.paint(ctx,target.rig,action,w,h,cos,sin);
     cost+=.08*(performance.now()-started-cost);
     dirty=false;
     if(running)schedule();
@@ -319,6 +325,11 @@ export function mountSky(root:HTMLElement) {
   return (index:number)=>{
     if(index===figure || (transition<1 && canAnimate()))return false;
     forms[index]??=prepare(index);
+    if(index===3){
+      ignition=elapsed+3.4;
+      fire??=new StarFire(count<=7400?540:count<=14800?880:1320);
+    }
+    if(index===4)pigStart=elapsed+.9;
     figure=index;
     origin=target;target=forms[index];
     transition=canAnimate()?0:1;
