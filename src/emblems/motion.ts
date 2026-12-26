@@ -14,6 +14,7 @@ export function mark(name:string,index=0){
 export function enableEmblems(){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const hover=matchMedia('(hover: hover)');
+  const refreshers:Array<()=>void>=[];
   for(const svg of document.querySelectorAll<SVGSVGElement>('svg[data-emblem]')){
     const link=svg.closest('a');
     const trigger=link??svg;
@@ -57,7 +58,23 @@ export function enableEmblems(){
     trigger.addEventListener('pointercancel',leave);
     link?.addEventListener('focus',sync);
     link?.addEventListener('blur',sync);
-    reduced.addEventListener('change',sync);
-    document.addEventListener('visibilitychange',sync);
+    // The pointer or keyboard focus can arrive before the module loads.
+    // Use the same anchor as the title CSS, including after a layout shift.
+    refreshers.push(()=>{
+      inside=hover.matches&&trigger.matches(':hover');
+      sync();
+    });
   }
+  const refresh=()=>{for(const update of refreshers)update()};
+  // Course filters restore their URL state on pageshow. Sample once after
+  // all handlers have run, without registering another animation loop.
+  let pending=0;
+  const afterLayout=()=>{
+    if(!pending)pending=requestAnimationFrame(()=>{pending=0;refresh()});
+  };
+  window.addEventListener('pageshow',afterLayout);
+  document.addEventListener('visibilitychange',refresh);
+  hover.addEventListener('change',refresh);
+  reduced.addEventListener('change',refresh);
+  afterLayout();
 }
