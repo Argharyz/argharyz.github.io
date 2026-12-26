@@ -1,0 +1,144 @@
+% !TeX program = xelatex
+\documentclass[UTF8,zihao=-4,fontset=windows,a4paper]{ctexart}
+\usepackage[margin=20mm,top=17mm,bottom=18mm]{geometry}
+\usepackage{amsmath,amssymb,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{183753}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{ink}线性代数 \quad / \quad 模拟卷 C \qquad \thepage}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\rank}{\operatorname{r}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\q}[2]{\par\addvspace{8pt}{\color{ink}\bfseries #1}\quad{\small #2}\quad\ignorespaces}
+\newcommand{\partq}[1]{\par\noindent（#1）}
+\newcommand{\titleline}[2]{{\color{ink}\Large\bfseries #1}\hfill{\small #2}\par\vspace{3pt}{\color{ink}\hrule}\vspace{4pt}}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\titleline{模拟卷 C　参考解答}{一、二题 \quad / \quad 40 分}
+\q{一、简答题}{每题 7 分}\par
+\textbf{1.}\quad 按第一列展开，得 $|\lambda E-A|=\lambda(\lambda-1)(\lambda+2)$。设
+$p(s)=1+s+\cdots+s^{2026}$。三个特征值互异，故 $A$ 可相似对角化，对角化后直接得到
+\[
+ |p(A)|=p(0)p(1)p(-2)=\boxed{2027\cdot\frac{1+2^{2027}}3}.
+\]
+注意 $E-A$ 奇异，不能通过乘 $(E-A)^{-1}$ 求和。
+
+\medskip
+\textbf{2.}\quad 令 $x=(x_1,x_2,x_3)\T$，则
+\[
+ x\T Ax=(x_1+2x_2)^2-(x_2-x_3)^2.
+\]
+取 $y_1=x_1+2x_2,\ y_2=x_2-x_3,\ y_3=x_3$。反解得
+\[
+ x=Py,\qquad P=\begin{pmatrix}1&-2&-2\\0&1&1\\0&0&1\end{pmatrix}.
+\]
+因 $|P|=1$ 且 $x\T Ax=y\T By$，有 $P\T AP=B$，故两矩阵合同。
+
+\medskip
+\textbf{3.}\quad 令 $v=(-1,1,1)\T$，原矩阵为 $(t+1)E_3-vv\T$。沿 $v$ 的特征值为 $t+1-v\T v=t-2$，在 $v^\perp$ 上的特征值均为 $t+1$。故所求范围为 $\boxed{t>2}$，端点处有零特征值。
+
+\medskip
+\textbf{4.}\quad 第二行减去第一行的两倍得 $x_3=x_2$。由第一行得 $x_1=-2x_2-x_4$。代入正交条件 $x_1+4x_2+x_3+2x_4=0$，得 $x_4=-3x_2$。全部解为
+$\boxed{x=k(1,1,1,-3)\T,\ k\in\R}$。
+
+\q{二、分块消元与方程组}{12 分}
+\partq{1}左右两侧的消元矩阵均可逆，且
+\[
+ \begin{pmatrix}E_m&O\\-A\T&E_n\end{pmatrix}
+ M\begin{pmatrix}E_m&-A\\O&E_n\end{pmatrix}
+ =\begin{pmatrix}E_m&O\\O&-A\T A\end{pmatrix}.
+\]
+由 $z\T A\T Az=\|Az\|^2$ 可知 $\ker(A\T A)=\ker A$。所以 $\rank(M)=m+\rank(A\T A)=m+\rank(A)$。
+\partq{2}消去 $u$ 得 $A\T Ax=A\T b$。由于 $A\T A$ 的列空间包含于 $A\T$ 的列空间，且二者维数均为 $\rank(A)$，两列空间相等。因此对任意 $b$ 都有解。任意两解的 $x$ 分量之差属于 $\ker A$，故 $u=b-Ax$ 总是唯一。$x$ 的全体取值为 $x_0+\ker A$，故 $x$ 唯一当且仅当 $\rank(A)=n$。
+
+\newpage
+\titleline{模拟卷 C　参考解答}{三、四题 \quad / \quad 24 分}
+\q{三、重特征值与相似对角化}{12 分}
+\partq{1}按分块上三角矩阵计算，
+\[
+ |\lambda E_4-A|=((\lambda-2)^2-1)(\lambda-1)(\lambda-3)
+ =(\lambda-1)^2(\lambda-3)^2.
+\]
+两个特征值的代数重数均为 $2$。令 $x=(x_1,x_2,x_3,x_4)\T$。
+
+\medskip
+当 $\lambda=1$ 时，末两行给出 $x_4=0$，前两行均化为 $x_1+x_2+x_3=0$。可取一组基
+\[
+ v_1=(1,-1,0,0)\T,\qquad v_2=(-1,0,1,0)\T.
+\]
+当 $\lambda=3$ 时，末两行给出 $x_3=x_4=s$，前两行化为
+\[
+ -x_1+x_2=-(1+a)s,\qquad x_1-x_2=-2s.
+\]
+两式相加即 $(a+3)s=0$。令
+\[
+ v_3=(1,1,0,0)\T,\qquad v_4=(0,2,1,1)\T.
+\]
+若 $a\ne-3$，则 $s=0$，一组基为 $\{v_3\}$。若 $a=-3$，则 $s$ 自由，一组基为 $\{v_3,v_4\}$。
+\partq{2}两个特征子空间的维数之和为 $4$ 当且仅当 $\boxed{a=-3}$。此时可取
+\[
+ P=(v_1,v_2,v_3,v_4),\qquad D=\diag(1,1,3,3).
+\]
+各列的顺序与 $D$ 的对角元一一对应，故 $AP=PD$，即 $P^{-1}AP=D$。
+
+\bigskip
+\q{四、正交变换与惯性指数}{12 分}
+二次型矩阵为
+\[
+ H=\begin{pmatrix}2&1&2\\1&2&2\\2&2&1\end{pmatrix}.
+\]
+前两个变量可交换，试取 $w_1=(1,-1,0)\T$，得 $Hw_1=w_1$。每行之和为 $5$，故 $w_2=(1,1,1)\T$ 满足 $Hw_2=5w_2$。同时与二者正交的非零向量可取 $w_3=(1,1,-2)\T$，代入得 $Hw_3=-w_3$。
+
+\medskip
+三向量两两正交，分别单位化，取
+\[
+ Q=\begin{pmatrix}
+ 1/\sqrt2&1/\sqrt3&1/\sqrt6\\
+ -1/\sqrt2&1/\sqrt3&1/\sqrt6\\
+ 0&1/\sqrt3&-2/\sqrt6
+ \end{pmatrix},\qquad Q\T HQ=\diag(1,5,-1).
+\]
+在 $x=Qy$ 下得到 $\boxed{f=y_1^2+5y_2^2-y_3^2}$。正惯性指数为 $2$，负惯性指数为 $1$。
+
+\newpage
+\titleline{模拟卷 C　参考解答}{五、六、七题 \quad / \quad 36 分}
+\q{五、矩阵子空间}{12 分}
+\partq{1}迹与转置均为线性映射，故 $V$ 为线性空间。$U,W$ 均含零矩阵，且各自的转置条件对线性组合封闭，故均为 $V$ 的子空间。任取 $A\in V$，有
+\[
+ A=\tfrac12(A+A\T)+\tfrac12(A-A\T).
+\]
+两项迹均为零，分别属于 $U,W$。若 $C\in U\cap W$，则 $C=C\T=-C$，故 $C=O$。两种分解相减即得对应分量相等，故分解唯一。
+\partq{2}记 $E_{ij}$ 为仅第 $(i,j)$ 元为 $1$、其余为零的矩阵。可取
+\begin{align*}
+ \mathcal B_U&=\{E_{ii}-E_{nn}:1\le i<n\}\cup\{E_{ij}+E_{ji}:i<j\},\\
+ \mathcal B_W&=\{E_{ij}-E_{ji}:i<j\}.
+\end{align*}
+严格上三角元唯一决定各非对角项系数，前 $n-1$ 个对角元唯一决定其余系数，末个对角元由迹确定。故上述表示存在且唯一。于是
+$\dim V=(n-1)+2\binom n2=\boxed{n^2-1}$。
+
+\q{六、多项式空间中的基与坐标}{12 分}
+\partq{1}前三个多项式分别为 $1+x$ 乘以 $1,x,x^2$，线性无关，张成所有在 $-1$ 处取零值的三次及以下多项式。故四者成基当且仅当 $p_4(-1)=(a-1)^3\ne0$，即 $\boxed{a\ne1}$。
+\partq{2}记目标多项式为 $g$。令 $x=-1$ 得第四个坐标 $g(-1)/p_4(-1)=2$。再由
+\[
+ g-2(x+2)^3=1-x+2x^3=(1+x)(1-2x+2x^2)
+\]
+得所求坐标为 $\boxed{(1,-2,2,2)\T}$。
+
+\q{七、对称矩阵方程}{12 分}
+\partq{1}取正交矩阵 $Q$ 使 $Q\T AQ=\diag(\lambda_1,\ldots,\lambda_n)$，其中 $\lambda_i>0$。令 $Y=Q\T XQ,\ c=Q\T b$，原方程等价于
+\[
+ (\lambda_i+\lambda_j)y_{ij}=c_i c_j\qquad(1\le i,j\le n).
+\]
+各分母均正，故 $y_{ij}=c_i c_j/(\lambda_i+\lambda_j)$ 唯一且 $y_{ij}=y_{ji}$。因此 $X=QYQ\T$ 唯一且对称。
+\partq{2}任取 $X$ 的特征值 $\mu$ 和相应实特征向量 $v$，则
+\[
+ 2\mu\,v\T Av=v\T(AX+XA)v=(b\T v)^2\ge0.
+\]
+由 $v\T Av>0$ 得 $\mu\ge0$。
+\partq{3}若 $Av=\lambda v$ 且 $v\ne0,\ b\T v=0$，则 $(A+\lambda E)Xv=0$。因 $A+\lambda E$ 正定可逆，故 $Xv=0$，$X$ 不正定。
+
+反之，若 $X$ 不正定，由（2）知 $\ker X\ne\{0\}$。对任意 $z\in\ker X$，由（2）中的等式得 $b\T z=0$。将原方程右乘 $z$ 得 $XAz=0$，故 $A$ 将 $\ker X$ 映入自身。在该空间的标准正交基下，$A$ 的限制仍由实对称矩阵表示，必有特征向量。该向量属于 $\ker X$，因而与 $b$ 正交。证毕。
+\end{document}

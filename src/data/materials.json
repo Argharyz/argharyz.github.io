@@ -778,5 +778,22 @@
     ],
     "purpose": "参考答案",
     "date": "2026-12-26"
+  },
+  {
+    "id": "8699b9b4-daa0-4922-89e1-597980005fb0",
+    "course": "linear-algebra",
+    "base": "",
+    "original": "MockC_Solutions.tex",
+    "raw": "/uploads/c1c7f0a4-efd9-402b-87cc-a1c5de1719c5.tex",
+    "uploaded": "2026-12-26T13:08:51.023Z",
+    "bytes": 6946,
+    "modified": "2026-12-26T13:08:51.023Z",
+    "name": "MockC_Solutions.tex",
+    "description": "",
+    "tags": [
+      "线性代数"
+    ],
+    "purpose": "参考答案",
+    "date": "2026-12-26"
   }
 ]
