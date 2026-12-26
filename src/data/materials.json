@@ -744,5 +744,22 @@
     ],
     "purpose": "试卷",
     "date": "2026-12-26"
+  },
+  {
+    "id": "0c684f24-b7f0-4a24-b17d-070337560a4b",
+    "course": "linear-algebra",
+    "base": "",
+    "original": "MockC.tex",
+    "raw": "/uploads/b57e386e-fe43-4774-ad2e-496ca90724f4.tex",
+    "uploaded": "2026-12-26T13:08:44.006Z",
+    "bytes": 4065,
+    "modified": "2026-12-26T13:08:44.006Z",
+    "name": "MockC.tex",
+    "description": "",
+    "tags": [
+      "线性代数"
+    ],
+    "purpose": "试卷",
+    "date": "2026-12-26"
   }
 ]
