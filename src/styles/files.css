@@ -73,5 +73,11 @@
 .archive-files [hidden]{display:none!important}
 .file-mast p{margin-top:1rem}
 @media(max-width:520px){.file-tabs button{letter-spacing:0;font-size:clamp(.72rem,3.3vw,.9rem)}.file-mast{align-items:flex-start}.file-mast .seal{margin-top:2rem}}
+@media(max-width:520px){
+ .file-mast.long-title{position:relative}
+ .long-title .seal{position:absolute;right:0;top:.3rem;margin:0;width:clamp(58px,17vw,76px)}
+ .long-title small{padding: .6rem 25% 0 0;margin-bottom:2.2rem}
+ .long-title h1{font-size:clamp(2rem,8.7vw,2.6rem)}
+}
 #surface .prose{max-width:74ch;margin:auto;padding:1.5rem;overflow-wrap:anywhere}#surface .prose p{text-align:left;margin:1rem 0}
 .archive-files a.upload{display:flex;align-items:center;cursor:pointer}

@@ -19,7 +19,7 @@ const files=(await listFiles(c)).sort((a,b)=>b.date.localeCompare(a.date));
     <nav class="crumb" aria-label="Breadcrumb">
       <a href="/disciplines/">Disciplines</a> / <a href={'/disciplines/'+c.subject+'/'}>{subjects[c.subject]}</a>
     </nav>
-    <div class="file-mast">
+    <div class:list={['file-mast',{'long-title':c.title.length>35}]}>
       <div><small>Academic file archive</small><h1>{c.title}</h1><span lang="zh-CN">{c.zh}</span><p class="notice">{c.summary}</p></div>
       <Seal id={c.slug}/>
     </div>

@@ -1,9 +1,10 @@
-import { form, randomStream, type Point } from './figures';
+import { form, randomStream } from './figures';
+import { Rig } from './living';
 import { particleLayer } from './discs';
 import { LocalFlow } from './flow';
 import { drawSky, star, type Ink } from './sky';
 
-type Field = { points:Point[]; mask:Uint8Array; radius:Float32Array };
+type Field = {rig:Rig; mask:Uint8Array; radius:Float32Array; gold:Uint8Array};
 const tau=2*Math.PI;
 
 export function mountSky(root:HTMLElement) {
@@ -14,7 +15,7 @@ export function mountSky(root:HTMLElement) {
   const backdrop=sky.getContext('2d')!;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const pause=root.querySelector<HTMLButtonElement>('.pause')!;
-  const count=innerWidth<650?7400:22600;
+  const count=innerWidth<650?7400:innerWidth<1050||navigator.hardwareConcurrency<=4?14800:22600;
   const rnd=randomStream(9322);
   const seeds=Array.from({length:count},()=>({
     r:.5+Math.pow(rnd(),3)*1.66, phase:rnd()*tau,
@@ -44,7 +45,7 @@ export function mountSky(root:HTMLElement) {
       radius[i]=seeds[i].r*(1-.16*overlap);
       next[i]=heads[bin];heads[bin]=i;
     }
-    return {points,mask,radius};
+    return {rig:new Rig(index,points),mask,radius,gold:Uint8Array.from(points,p=>+p.gold)};
   }
   const forms:Field[]=[prepare(0)];
   let figure=0,target=forms[0],origin=target;
@@ -55,7 +56,7 @@ export function mountSky(root:HTMLElement) {
   const trails=new Float32Array(24*4);
   const dots=new Float32Array(count*4);
   let visible=false,focused=true,paused=false,reduced=motion.matches,dirty=true;
-  let request=0,last=-1,elapsed=0,transition=1;
+  let request=0,last=-1,elapsed=0,transition=1,cost=9;
   let resizePending=true,lastDpr=0,densityCheck=0;
   const canAnimate=()=>visible && focused && !document.hidden && !reduced && !paused;
 
@@ -162,11 +163,13 @@ export function mountSky(root:HTMLElement) {
     if(lastDpr!==window.devicePixelRatio) resizePending=dirty=true;
     if(resizePending) resize();
     const delta=last<0?0:now-last;
-    // Low idle cadence, faster only during direct interaction and morphs.
-    if(!dirty && last>=0 && delta<(transition<1||flow.active?10:31)) {
+    // Give slower devices room for input and layout between expensive paints.
+    const interval=cost>13?30:transition<1||flow.active||figure===2?14:19;
+    if(!dirty && last>=0 && delta<interval) {
       schedule();return;
     }
-    const dt=running?Math.max(0,Math.min(.05,delta*.001)):0;
+    const started=performance.now();
+    const dt=running?Math.max(0,Math.min(.08,delta*.001)):0;
     last=running?now:-1;
     elapsed+=dt;
     transition=Math.min(1,transition+dt/1.0);
@@ -174,22 +177,29 @@ export function mountSky(root:HTMLElement) {
     const mix=transition*transition*(3-2*transition),scatter=transition<1?Math.sin(mix*Math.PI):0;
     const size=Math.max(.58,scale),time=elapsed*.99;
     const landmarks=figure===0?21:25;
+    target.rig.update(elapsed,reduced,count,sin!==0);
+    if(transition<1)origin.rig.update(elapsed,false,count,sin!==0);
+    const to=target.rig.positions,from=origin.rig.positions;
     let n=0,trailCount=0,dotCount=0;
     // Clear the previous footprint too, including the last frame of a morph.
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
     ctx.clearRect(-cx-1,-cy-1,w+2,h+2);
     for(let i=0;i<count;i++){
-      const p=target.points[i],seed=seeds[i];
+      const seed=seeds[i],k=i*2;
+      const gold=mix>=seed.twinkle?target.gold[i]:origin.gold[i];
       const beacon=i<landmarks;
       const glint=seed.twinkle>.99 || beacon;
-      const x0=origin.points[i].x+(p.x-origin.points[i].x)*mix-500;
-      const y0=origin.points[i].y+(p.y-origin.points[i].y)*mix-250;
+      const x0=to[k]+(from[k]-to[k])*(1-mix);
+      const y0=to[k+1]+(from[k+1]-to[k+1])*(1-mix);
       const a=seed.phase+time*(.64+.5*seed.twinkle);
       // Each disc orbits its original seeded position, independent of pointer forces.
       const drift=reduced?0:1.7*(glint?seed.jitter*.32+.37:.68+seed.jitter*.28);
       const swirl=drift+scatter*(seed.twinkle*94+14);
-      const fx=swirl===0?x0:x0+Math.cos(a)*swirl;
-      const fy=swirl===0?y0:y0+Math.sin(a)*swirl;
+      // A sparse current travels down the body or out toward the wingtips.
+      const stream=!reduced&&!glint&&seed.twinkle<.085?
+        Math.sin((figure===2?Math.abs(x0):-x0)*.014-time*2.4)*7*(1-scatter):0;
+      const fx=x0+Math.cos(a)*swirl+(figure===2?Math.max(-1,Math.min(1,x0/60)):1)*stream;
+      const fy=y0+Math.sin(a)*swirl-stream*.32;
       let x=fx*cos-fy*sin,y=fy*cos+fx*sin;
       if(running)flow.displace(seed,x,y);
       if(!reduced) {x+=seed.dx;y+=seed.dy}
@@ -198,13 +208,13 @@ export function mountSky(root:HTMLElement) {
       if(glint) {
         glints[n++]=x;glints[n++]=y;
         glints[n++]=beacon?(i%5===4?15:6+seed.r*2)*size*light:r*3.7;
-        glints[n++]=p.gold||beacon?1:0;
+        glints[n++]=gold||beacon?1:0;
       } else {
         left=Math.min(left,x);right=Math.max(right,x);
         top=Math.min(top,y);bottom=Math.max(bottom,y);
         dots[dotCount++]=x;dots[dotCount++]=y;dots[dotCount++]=r;
-        dots[dotCount++]=p.gold?1:seed.twinkle<.18?2:0;
-        if(p.gold && i%7===0 && trailCount<trails.length && !reduced &&
+        dots[dotCount++]=gold?1:seed.twinkle<.18?2:0;
+        if(gold && i%7===0 && trailCount<trails.length && !reduced &&
             seed.vx*seed.vx+seed.vy*seed.vy>580) {
           trails[trailCount++]=x;trails[trailCount++]=y;
           trails[trailCount++]=seed.vx*.044;trails[trailCount++]=seed.vy*.044;
@@ -220,6 +230,7 @@ export function mountSky(root:HTMLElement) {
     prevLeft=left;prevTop=top;prevRight=right;prevBottom=bottom;
     lights(ctx,elapsed);
     drawAccents(n,landmarks,size,trailCount);
+    cost+=.08*(performance.now()-started-cost);
     dirty=false;
     if(running)schedule();
   }
@@ -228,12 +239,11 @@ export function mountSky(root:HTMLElement) {
     if(!event.isPrimary || !canAnimate())return;
     flow.point(event.offsetX-cx,event.offsetY-cy,event.type==='pointerdown');
   }
-  // Invert the exact portrait rotation and scale into the original silhouette.
+  // Undo viewport rotation and scale before inverting the current pose.
   function hit(e:PointerEvent){
+    if(transition<1 && canAnimate())return false;
     const x=e.offsetX-cx,y=e.offsetY-cy;
-    const u=Math.floor(500+(x*cos+y*sin)/(scale*scale));
-    const v=Math.floor(250+(y*cos-x*sin)/(scale*scale));
-    return u>=0 && u<1000 && v>=0 && v<500 && target.mask[v*1000+u]>0;
+    return target.rig.hit((x*cos+y*sin)/(scale*scale),(y*cos-x*sin)/(scale*scale),target.mask);
   }
   let pressed=-1,startX=0,startY=0;
   canvas.addEventListener('pointerdown',e=>{
@@ -245,7 +255,7 @@ export function mountSky(root:HTMLElement) {
     if((e.clientX-startX)**2+(e.clientY-startY)**2>64)pressed=-1;
   },{passive:true});
   canvas.addEventListener('pointerup',e=>{
-    if(e.pointerId===pressed && e.button===0 && hit(e))canvas.dispatchEvent(new Event('advance'));
+    if(e.pointerId===pressed && e.button===0 && (e.clientX-startX)**2+(e.clientY-startY)**2<=64)canvas.dispatchEvent(new Event('advance'));
     pressed=-1;
   });
   const leave=()=>{pressed=-1;flow.leave()};

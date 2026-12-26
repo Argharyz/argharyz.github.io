@@ -23,6 +23,12 @@ try{
    await page.setViewportSize({width,height});
    await page.goto('/#overview');
    await shot(width+'-overview');
+  await page.goto('/courses/regional-ecology/');
+  await shot(width+'-ecology');
+  assert.equal(await page.locator('.file-mast h1').textContent(),'Research on Regional Socio-Ecological Change');
+  assert.equal(await page.locator('.file-mast [lang]').textContent(),'区域社会生态变迁研究');
+  if(await page.locator('a.upload').count())assert.match(await page.locator('a.upload').getAttribute('href'),/course=regional-ecology/);
+  await page.goto('/#overview');
    await page.locator('a[href="/disciplines/"]').filter({hasText:'Explore the atlas'}).click();
    await shot(width+'-subjects');
    await page.locator('.fields a').first().click();
@@ -45,7 +51,7 @@ try{
    await page.locator('.fields a[href="'+new URL(url).pathname+'"]').click();
    assert(await page.locator('.course-intro p').innerText());
    const links=await page.locator('.catalogue a').evaluateAll(as=>as.map(a=>a.pathname));
-   if(!links.length)assert(url.endsWith('/general-education/'));
+   assert(links.length>0);
    for(const path of links){
      await page.locator('.catalogue a[href="'+path+'"]').click();
      await page.waitForURL('**'+path);
@@ -55,10 +61,17 @@ try{
      await page.goBack();
    }
  }
- assert.equal(visited.size,6);
+ assert(visited.has('/courses/regional-ecology/'));
+ await page.click('#find');
+ await page.fill('dialog[open] input','区域社会生态');
+ await page.keyboard.press('Enter');
+ await page.waitForURL('**/courses/regional-ecology/');
  await page.goto('/courses/');
  const visible=()=>page.locator('.course:visible').count();
  assert.equal(visited.size,await visible());
+ await page.selectOption('select[name=subject]','general-education');
+ assert(await page.locator('.course[href="/courses/regional-ecology/"]').isVisible());
+ await shot('general-education');
  for(const [name,value] of Object.entries({subject:'mathematics',year:'2026–27',term:'Autumn',status:'Current'}))
    await page.selectOption('select[name="'+name+'"]',value);
  assert.equal(await visible(),1);

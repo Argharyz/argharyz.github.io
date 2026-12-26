@@ -7,7 +7,7 @@ export function paths(row){
   if(!row.parts)return ['static'+row.raw];
   return row.parts.map((_,i)=>'archive-parts/'+row.raw.slice(9)+'/'+i+'.part');
 }
-export const courses=['calculus','linear-algebra','college-english','problem-solving','republic','suns'];
+export const courses=['calculus','linear-algebra','college-english','problem-solving','republic','suns','regional-ecology'];
 export const purposes=['笔记','习题','讲义','教材','试卷','参考答案','其他'];
 export const formats=['pdf','png','jpg','jpeg','webp','gif','md','mdx','tex','txt','docx','pptx','zip'];
 export function requireInput(ok,message='资料格式不正确',status=400){

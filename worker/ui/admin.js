@@ -10,6 +10,7 @@ window.onpageshow=e=>{if(e.persisted)location.reload()};
 const form=document.querySelector('form:not(#logout)'),status=document.querySelector('output');
 const field=k=>form.elements.namedItem(k);
 const course=field('course'),item=field('id'),upload=field('file');
+const courseName=s=>s==='regional-ecology'?'区域社会生态变迁研究':s;
 const body=document.querySelector('#body'),edit=document.querySelector('#edit'),remove=document.querySelector('#remove');
 let data,current,busy=false;
 let pending=[];
@@ -64,7 +65,7 @@ async function request(path,options){
 async function load(){
   const selected=course.value||new URLSearchParams(location.search).get('course');
   data=await request('/api');
-  course.replaceChildren(...data.courses.map(s=>new Option(s,s)));
+  course.replaceChildren(...data.courses.map(s=>new Option(courseName(s),s)));
   if(data.courses.includes(selected))course.value=selected;
   field('purpose').replaceChildren(...data.purposes.map(s=>new Option(s,s)));
   refresh();form.hidden=false;setup();
@@ -281,7 +282,7 @@ const [search,subject,type,purpose,tag,sorter]=document.querySelectorAll('#filte
 const [size,prev,counter,next]=document.querySelectorAll('nav>*');
 let page=1,matches=[],visible=[],initial=true;
 const ext=r=>r.original.split('.').pop().toUpperCase();
-const title=s=>s==='college-english'?'Academic English':s.replaceAll('-',' ').replace(/\b[a-z]/g,c=>c.toUpperCase());
+const title=s=>s==='college-english'?'Academic English':courseName(s).replaceAll('-',' ').replace(/\b[a-z]/g,c=>c.toUpperCase());
 function options(el,label,values){
   const last=el.value;
   el.replaceChildren(new Option(label,''),...[...new Set(values)].map(v=>new Option(el===subject?title(v):v,v)));

@@ -6,23 +6,18 @@ import '../styles/gallery.css';
 <section class="hero" aria-label="Interactive star atlas">
   <canvas class="sky" aria-hidden="true"></canvas>
   <canvas class="dust" aria-hidden="true"></canvas>
-  <canvas class="swarm" role="button" tabindex="0" aria-label="Next particle formation"></canvas>
+  <canvas class="swarm" role="button" tabindex="0" aria-label={names[0]+". Next particle formation"}></canvas>
   <div class="wake" aria-hidden="true">
     {Array.from({length:30},(_,i)=><i style={`left:${20+(i*37)%60}%;top:${54-(i*13)%15+i%5}%;--dx:${(i*19)%42-21}vw;--dy:${8+(i*23)%31}vh`}/>)}
   </div>
   <h1>Argharyz <em>Academic Archive</em></h1>
   <a class="enter" href="#overview"><span class="link-title">Explore Archive</span> <Icon name="arrow"/></a>
-  <div class="gallery-tools">
-    <div class="caption" aria-live="polite">
-      <span><b>01</b><i></i>03</span>
-      <em>{names[0]}</em>
-    </div>
-    <div class="controls">
-      <button class="pause" aria-label="Pause animation" hidden>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path class="bars" d="M5 2v12m6-12v12" stroke="currentColor" stroke-width="1.5"/><path class="play" d="M4 2v12l10-6Z" fill="currentColor"/></svg>
-      </button>
-    </div>
-  </div>
+  <button class="pause" aria-label="Pause animation" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <path class="bars" d="M8.5 5v14M15.5 5v14"/>
+      <path class="play" d="M7 4.5v15L19 12Z"/>
+    </svg>
+  </button>
 </section>
 <script>
   import { mountSky } from '../sky/atlas';
@@ -45,15 +40,13 @@ import '../styles/gallery.css';
   reduced.addEventListener('change',schedule);
   new ResizeObserver(()=>{height=hero.offsetHeight;schedule()}).observe(hero);
   blend();
-  const caption = hero.querySelector<HTMLElement>('.caption')!;
   let current = 0;
   const surface=hero.querySelector('canvas.swarm')!;
   function advance(){
     const next=(current+1)%names.length;
     if(!render(next))return;
     current=next;
-    caption.querySelector('b')!.textContent=String(current+1).padStart(2,'0');
-    caption.querySelector('em')!.textContent=names[current];
+    surface.setAttribute('aria-label',names[current]+'. Next particle formation');
   }
   surface.addEventListener('advance',advance);
   surface.addEventListener('keydown',event=>{

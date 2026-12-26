@@ -33,10 +33,10 @@ try {
     if (width===1440 || width===390) {
       const shape=page.locator('.swarm');
       await shape.press('Enter');
-      await page.locator('.caption b',{hasText:'02'}).waitFor();
+      await page.getByRole('button',{name:/The Swan/}).waitFor();
       await shoot('-02');
       await shape.press('Space');
-      await page.locator('.caption b',{hasText:'03'}).waitFor();
+      await page.getByRole('button',{name:/The Butterfly/}).waitFor();
       await shoot('-03');
       await shape.press('Enter');
       await page.emulateMedia({reducedMotion:'no-preference'});

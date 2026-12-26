@@ -79,10 +79,12 @@ try{
     assert.equal(await chooseSize(104857600),'');
     await page.click('#cancel');
     await page.click('#add');
+    await page.selectOption('[name=course]','regional-ecology');
     await picker.setInputFiles([{...files[0],name:'single.txt'}]);
     await save();
     await page.waitForSelector('#editor',{state:'hidden'});
     assert.equal(db.list.length,4);
+    assert.equal(db.list.at(-1).course,'regional-ecology');
     await page.click('#add');
     await chooseSize(104857600);
     await save();
