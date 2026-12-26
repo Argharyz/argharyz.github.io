@@ -68,6 +68,7 @@ export function mountSky(root:HTMLElement) {
   const glints=new Float32Array(count*4);
   const trails=new Float32Array(24*4);
   const dots=new Float32Array(count*4);
+  const dotAlpha=new Float32Array(count),starAlpha=new Float32Array(count);
   let visible=false,focused=true,paused=false,reduced=motion.matches,dirty=true;
   let request=0,last=-1,elapsed=0,transition=1,cost=9;
   let fire:StarFire|undefined,ignition=0,pigStart=0;
@@ -133,7 +134,7 @@ export function mountSky(root:HTMLElement) {
   }
 
   // The first glints are the same landmark stars used for constellation lines.
-  function drawAccents(n:number,landmarks:number,size:number,trailCount:number) {
+  function drawAccents(fading:boolean,n:number,landmarks:number,size:number,trailCount:number) {
     ctx.lineWidth=.85;
     ctx.strokeStyle=ink.gold;
     for(let i=0;i<landmarks;i++) {
@@ -145,6 +146,7 @@ export function mountSky(root:HTMLElement) {
       }
       if(nearest>=0) {
         ctx.globalAlpha=.35+.095*Math.sin(elapsed*(.55+i*.032)+i);
+        if(fading)ctx.globalAlpha*=starAlpha[i]*starAlpha[nearest>>2];
         ctx.beginPath();ctx.moveTo(x,y);
         ctx.lineTo(glints[nearest],glints[nearest+1]);ctx.stroke();
       }
@@ -152,6 +154,7 @@ export function mountSky(root:HTMLElement) {
     ctx.globalAlpha=1;
     for(let i=0;i<n;i+=4) {
       const x=glints[i],y=glints[i+1],r=glints[i+2];
+      if(fading)ctx.globalAlpha=starAlpha[i>>2];
       if(r>4*size) {
         ctx.fillStyle=ink.paper;ctx.beginPath();ctx.arc(x,y,r*.68,0,tau);ctx.fill();
       }
@@ -197,12 +200,15 @@ export function mountSky(root:HTMLElement) {
     target.rig.update(figure===4?pigTime:elapsed,reduced,count,sin!==0,action);
     if(transition<1)origin.rig.update(origin===forms[4]?pigTime:elapsed,false,count,sin!==0,action);
     const to=target.rig.positions,from=origin.rig.positions;
+    const toAlpha=target.rig.opacity,fromAlpha=transition<1?origin.rig.opacity:undefined;
+    const fading=!!(toAlpha||fromAlpha);
     let n=0,trailCount=0,dotCount=0;
     // Clear the previous footprint too, including the last frame of a morph.
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
     ctx.clearRect(-cx-1,-cy-1,w+2,h+2);
     for(let i=0;i<count;i++){
       const seed=seeds[i],k=i*2;
+      const alpha=fading?(toAlpha?.[i]??1)*mix+(fromAlpha?.[i]??1)*(1-mix):1;
       const gold=mix>=seed.twinkle?target.gold[i]:origin.gold[i];
       const beacon=i<landmarks;
       const glint=seed.twinkle>.99 || beacon;
@@ -223,6 +229,7 @@ export function mountSky(root:HTMLElement) {
       const light=reduced||!glint?1:1+.064*Math.sin(a*2+time);
       const r=(origin.radius[i]+(target.radius[i]-origin.radius[i])*mix)*size*light;
       if(glint) {
+        if(fading)starAlpha[n>>2]=alpha;
         glints[n++]=x;glints[n++]=y;
         // Four extra beacons grow out of ordinary discs on the way out
         // of the whale, then return to disc size on the last transition.
@@ -233,9 +240,10 @@ export function mountSky(root:HTMLElement) {
       } else {
         left=Math.min(left,x);right=Math.max(right,x);
         top=Math.min(top,y);bottom=Math.max(bottom,y);
+        if(fading)dotAlpha[dotCount>>2]=alpha;
         dots[dotCount++]=x;dots[dotCount++]=y;dots[dotCount++]=r;
         dots[dotCount++]=gold?1:seed.twinkle<.18?2:0;
-        if(gold && i%7===0 && trailCount<trails.length && !reduced &&
+        if(gold && alpha>.9 && i%7===0 && trailCount<trails.length && !reduced &&
             seed.vx*seed.vx+seed.vy*seed.vy>580) {
           trails[trailCount++]=x;trails[trailCount++]=y;
           trails[trailCount++]=seed.vx*.044;trails[trailCount++]=seed.vy*.044;
@@ -245,12 +253,12 @@ export function mountSky(root:HTMLElement) {
     const pad=2.2*size+2;
     if(dust.begin(Math.min(left,prevLeft)-pad,Math.min(top,prevTop)-pad,
                   Math.max(right,prevRight)+pad,Math.max(bottom,prevBottom)+pad)) {
-      for(let i=0;i<dotCount;i+=4) dust.dot(dots[i],dots[i+1],dots[i+2],dots[i+3]);
+      for(let i=0;i<dotCount;i+=4) dust.dot(dots[i],dots[i+1],dots[i+2],dots[i+3],fading?dotAlpha[i>>2]:1);
       dust.paint();
     }
     prevLeft=left;prevTop=top;prevRight=right;prevBottom=bottom;
     lights(ctx,elapsed);
-    drawAccents(n,landmarks,size,trailCount);
+    drawAccents(fading,n,landmarks,size,trailCount);
     if(figure===3&&!reduced)fire?.paint(ctx,target.rig,action,w,h,cos,sin);
     cost+=.08*(performance.now()-started-cost);
     dirty=false;

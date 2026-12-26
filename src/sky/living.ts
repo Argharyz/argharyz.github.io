@@ -206,6 +206,7 @@ export class Rig {
   private weights:Float32Array;
   private pose:(typeof poses)[number];
   private roll?:PigRoll;
+  get opacity(){return this.roll?.active?this.roll.opacity:undefined}
   constructor(index:number,points:Point[]){
     this.pose=poses[index];
     if(index===4)this.roll=new PigRoll(points);
@@ -252,6 +253,7 @@ export class Rig {
       // projected cloud instead of inverting a singular planar projection.
       let near=0;
       for(let i=0;i<this.positions.length;i+=2){
+        if(this.roll.opacity[i]<.15)continue;
         const d=(this.positions[i]-x)**2+(this.positions[i+1]-y)**2;
         if(d<1e-5||d<225&&++near>=3)return true;
       }

@@ -34,7 +34,8 @@ for(const [index,[name,period,anchors]] of cases.entries()){
         const screenX=x*Math.cos(angle)-y*Math.sin(angle);
         assert(Math.abs(screenX)<(portrait?495:562),name+' horizontal bounds');
         assert(Math.abs(y)<305,name+' vertical bounds');
-        if(frame%10===0)assert(rig.hit(x,y,mask),name+' deformed hit test');
+        if(frame%10===0 && (rig.opacity?.[i/2]??1)>.15)
+          assert(rig.hit(x,y,mask),name+' deformed hit test');
         assert(Math.hypot(x-last[i],y-last[i+1])<30,name+' continuous motion');
       }
       last.set(positions);
@@ -49,4 +50,48 @@ for(const [index,[name,period,anchors]] of cases.entries()){
     assert(!rig.hit(0,-249,mask));
     console.log(name,portrait?'portrait':'landscape',period+'s','span change',range(spans).toFixed(1));
   }
+}
+
+if(process.argv.length===2||process.argv.slice(2).includes('Pig')){
+  // Isolated leg samples let us distinguish the far pair, even where
+  // the real body would also intercept the pointer.
+  const points=[];
+  for(const [x,y,length] of [[308,361,70],[443,371,86],[586,363,49],[692,345,88]]){
+    for(let j=0;j<=10;j++)for(let i=-2;i<=2;i++)
+      points.push({x:x+i*10,y:y+j*length/10,part:0});
+  }
+  const rig=new Rig(4,points),last=rig.positions.slice();
+  const prior=new Float32Array(points.length).fill(1);
+  const mask=new Uint8Array(500000);
+  const pose=t=>rig.update(t,false,points.length);
+  let maxStep=0,maxFade=0;
+  for(let frame=0;frame<=504;frame++){
+    pose(frame/60);
+    for(let i=0;i<points.length;i++){
+      const a=rig.opacity?.[i]??1;
+      assert(a>=0&&a<=1);
+      maxFade=Math.max(maxFade,Math.abs(a-prior[i]));
+      prior[i]=a;
+      if(frame>0)maxStep=Math.max(maxStep,Math.hypot(
+        rig.positions[2*i]-last[2*i],rig.positions[2*i+1]-last[2*i+1]));
+    }
+    last.set(rig.positions);
+  }
+  assert(maxStep<30&&maxFade<.45,'no single-frame leg jumps');
+  for(const start of [2.3,6.12]){
+    for(const u of [0,.25,.5,.75,1]){
+      pose(start+.89*u);
+      const weight=[0,0,0,0];
+      rig.opacity.forEach((v,i)=>weight[Math.floor(i/55)]+=v/55);
+      if(u===.5){
+        assert(Math.max(...weight)<.05,'legs concealed behind the barrel');
+        assert(!rig.hit(rig.positions[0],rig.positions[1],mask));
+      }else if(u===0||u===1)assert(Math.min(...weight)>.18,'all four feet emerge');
+      else{
+        const near=weight[1]+weight[3],far=weight[0]+weight[2];
+        assert((start<3)===(u===.25)?near>far:far>near,'pair depth order');
+      }
+    }
+  }
+  console.log('Pig limb projection, occlusion, reversal OK',maxStep.toFixed(2),maxFade.toFixed(3));
 }

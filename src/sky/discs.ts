@@ -30,7 +30,8 @@ export function particleLayer(canvas:HTMLCanvasElement, scale:number, cx:number,
       return true;
     },
     paint() { ctx.putImageData(image,left,top,x1,y1,x2-x1,y2-y1) },
-    dot(x:number,y:number,r:number,color:number) {
+    dot(x:number,y:number,r:number,color:number,opacity=1) {
+      if(opacity<=0)return;
       const u=x*sx+ox, v=y*sy+oy;
       const radius=r*sx, edge=radius+.5;
       const minX=Math.max(x1,Math.ceil(u-edge)), maxX=Math.min(x2-1,Math.floor(u+edge));
@@ -45,7 +46,7 @@ export function particleLayer(canvas:HTMLCanvasElement, scale:number, cx:number,
           const dd=yy+(col-u)*(col-u);
           if(dd>=outer) continue;
           // The only feathering is a single physical pixel at the boundary.
-          const alpha=dd<=inner?255:Math.round(255*(edge-Math.sqrt(dd)));
+          const alpha=Math.round(255*opacity*(dd<=inner?1:edge-Math.sqrt(dd)));
           const index=start+col;
           if((pixels[index]>>>24)<=alpha) pixels[index]=(alpha<<24)|rgb;
         }
