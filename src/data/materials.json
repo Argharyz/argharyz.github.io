@@ -797,5 +797,22 @@
     "purpose": "参考答案",
     "date": "2026-12-26",
     "deleted": true
+  },
+  {
+    "id": "c2697d66-d89b-428b-8bce-890a050125b7",
+    "course": "linear-algebra",
+    "base": "",
+    "original": "Proof9.pdf",
+    "raw": "/uploads/0bc6366d-678c-4d42-a48b-599a0ea69563.pdf",
+    "uploaded": "2026-12-28T06:59:25.256Z",
+    "bytes": 91145,
+    "modified": "2026-12-28T06:59:25.256Z",
+    "name": "Proof9.pdf",
+    "description": "",
+    "tags": [
+      "线性代数"
+    ],
+    "purpose": "习题",
+    "date": "2026-12-28"
   }
 ]
