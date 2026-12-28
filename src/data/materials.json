@@ -831,5 +831,22 @@
     ],
     "purpose": "参考答案",
     "date": "2026-12-28"
+  },
+  {
+    "id": "5d706e4d-aab3-41ad-be09-47480151e1e6",
+    "course": "college-english",
+    "base": "",
+    "original": "南京大学大学英语考试大纲.pdf",
+    "raw": "/uploads/257ce7ef-04bc-4179-90ab-3544ff1e64f6.pdf",
+    "uploaded": "2026-12-28T13:54:44.989Z",
+    "bytes": 5179222,
+    "modified": "2026-12-28T13:54:44.989Z",
+    "name": "南京大学大学英语考试大纲.pdf",
+    "description": "",
+    "tags": [
+      "英语"
+    ],
+    "purpose": "其他",
+    "date": "2026-12-28"
   }
 ]
