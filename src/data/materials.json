@@ -753,14 +753,15 @@
     "raw": "/uploads/b57e386e-fe43-4774-ad2e-496ca90724f4.tex",
     "uploaded": "2026-12-26T13:08:44.006Z",
     "bytes": 4065,
-    "modified": "2026-12-26T13:08:44.006Z",
+    "modified": "2026-12-28T06:59:00.289Z",
     "name": "MockC.tex",
     "description": "",
     "tags": [
       "线性代数"
     ],
     "purpose": "试卷",
-    "date": "2026-12-26"
+    "date": "2026-12-26",
+    "deleted": true
   },
   {
     "id": "45ecb2c6-8e7a-4f5c-99af-b387ed7ff6f3",
@@ -787,13 +788,14 @@
     "raw": "/uploads/c1c7f0a4-efd9-402b-87cc-a1c5de1719c5.tex",
     "uploaded": "2026-12-26T13:08:51.023Z",
     "bytes": 6946,
-    "modified": "2026-12-26T13:08:51.023Z",
+    "modified": "2026-12-28T06:59:00.289Z",
     "name": "MockC_Solutions.tex",
     "description": "",
     "tags": [
       "线性代数"
     ],
     "purpose": "参考答案",
-    "date": "2026-12-26"
+    "date": "2026-12-26",
+    "deleted": true
   }
 ]
