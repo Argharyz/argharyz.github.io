@@ -814,5 +814,22 @@
     ],
     "purpose": "习题",
     "date": "2026-12-28"
+  },
+  {
+    "id": "01d7324b-bfae-4caa-8a98-7689cf83dff1",
+    "course": "linear-algebra",
+    "base": "",
+    "original": "Proof9_Solutions.pdf",
+    "raw": "/uploads/1a3224c2-41ae-4b80-82db-be97edc7ea52.pdf",
+    "uploaded": "2026-12-28T06:59:28.878Z",
+    "bytes": 105483,
+    "modified": "2026-12-28T06:59:28.878Z",
+    "name": "Proof9_Solutions.pdf",
+    "description": "",
+    "tags": [
+      "线性代数"
+    ],
+    "purpose": "参考答案",
+    "date": "2026-12-28"
   }
 ]
