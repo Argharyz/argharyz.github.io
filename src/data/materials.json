@@ -848,5 +848,24 @@
     ],
     "purpose": "其他",
     "date": "2026-12-28"
+  },
+  {
+    "id": "370f328a-35a9-42dd-8121-e0241a09b57a",
+    "course": "problem-solving",
+    "base": "",
+    "original": "Problem_Solving_1-13_Review.pdf",
+    "raw": "/uploads/caef42f0-9a13-493f-9661-af0836302850.pdf",
+    "uploaded": "2026-12-30T08:20:37.620Z",
+    "bytes": 324992,
+    "modified": "2026-12-30T08:20:37.620Z",
+    "name": "Problem_Solving_1-13_Review.pdf",
+    "description": "",
+    "tags": [],
+    "purpose": "其他",
+    "date": "2026-12-30",
+    "folio": {
+      "digest": "e2671a2f2e39678c4f2681fb8deb21302d6bc2ad16b93dd7e7f379703948a024",
+      "raw": "/uploads/caef42f0-9a13-493f-9661-af0836302850.pdf"
+    }
   }
 ]
