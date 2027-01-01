@@ -867,5 +867,24 @@
       "digest": "e2671a2f2e39678c4f2681fb8deb21302d6bc2ad16b93dd7e7f379703948a024",
       "raw": "/uploads/caef42f0-9a13-493f-9661-af0836302850.pdf"
     }
+  },
+  {
+    "id": "e1f2f9fb-e9c5-4884-a889-ad67697ec0bc",
+    "course": "calculus",
+    "base": "",
+    "original": "微积分期末模拟卷B答案.pdf",
+    "raw": "/uploads/0df4c394-36cf-4bd0-858a-9512ca34a9bb.pdf",
+    "uploaded": "2027-01-01T11:57:08.950Z",
+    "bytes": 89291,
+    "modified": "2027-01-01T11:57:08.950Z",
+    "name": "微积分期末模拟卷B答案.pdf",
+    "description": "",
+    "tags": [],
+    "purpose": "其他",
+    "date": "2027-01-01",
+    "folio": {
+      "digest": "3edf189de9973d67203c97388c5495cc5f01e2b20738a273b3576527adb1bfad",
+      "raw": "/uploads/0df4c394-36cf-4bd0-858a-9512ca34a9bb.pdf"
+    }
   }
 ]
