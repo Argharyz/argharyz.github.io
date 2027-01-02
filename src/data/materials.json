@@ -943,5 +943,24 @@
       "digest": "17c37e1df3dae0e02038572bfd0fc30c170d6182a51d71343e87b3c6fa3cbf1c",
       "raw": "/uploads/90077fce-a476-45de-a3f2-39a7011b0cf1.pdf"
     }
+  },
+  {
+    "id": "ce62d85d-9b4b-4c78-bc7e-2e502529a82f",
+    "course": "linear-algebra",
+    "base": "",
+    "original": "MockD.pdf",
+    "raw": "/uploads/d9a04d54-d0ef-474f-b53c-5de013fcc0ed.pdf",
+    "uploaded": "2027-01-02T11:05:00.054Z",
+    "bytes": 58654,
+    "modified": "2027-01-02T11:05:00.054Z",
+    "name": "MockD.pdf",
+    "description": "",
+    "tags": [],
+    "purpose": "其他",
+    "date": "2027-01-02",
+    "folio": {
+      "digest": "e398fb24ef0817d475e9549fd02ccb3710fb8d49d0589ceddf020a7bbd430bc4",
+      "raw": "/uploads/d9a04d54-d0ef-474f-b53c-5de013fcc0ed.pdf"
+    }
   }
 ]
